@@ -3,9 +3,9 @@
 //   demo     - for static hosting with no server (e.g. a shared preview link): the same service
 //              code runs in the browser against localStorage. Clearly labelled; not cheat-proof.
 //   practice - an unranked run over questions that are already public. Never touches stats.
-import { makeService } from "../shared/service.js?v=eb57c0e808";
-import { pickRun, publicPool, questionsForDate } from "../shared/questions.js?v=eb57c0e808";
-import { londonDate } from "../shared/date.js?v=eb57c0e808";
+import { makeService } from "../shared/service.js?v=bb1806b4b8";
+import { pickRun, publicPool, questionsForDate } from "../shared/questions.js?v=bb1806b4b8";
+import { londonDate } from "../shared/date.js?v=bb1806b4b8";
 
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const clone = v => JSON.parse(JSON.stringify(v));
@@ -117,7 +117,7 @@ export async function connect() {
     if (r.ok) { const j = await r.json(); if (j && j.ok) return remote(); }
   } catch { /* no server here */ }
   try {
-    const data = await import("./demo-data.js?v=eb57c0e808");
+    const data = await import("./demo-data.js?v=bb1806b4b8");
     return demo(data);
   } catch {
     return null;
