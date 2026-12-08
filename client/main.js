@@ -6,11 +6,11 @@
 //
 // The server owns the clock. The countdown on screen is only a display of the server's
 // remaining time; when it hits zero we ask the server what happened.
-import { GAME_NAME, GAME_TAGLINE, CONFIG } from "../shared/config.js?v=5f8f4105a4";
-import { normalize } from "../shared/match.js?v=5f8f4105a4";
-import { connect, practice as makePractice } from "./api.js?v=5f8f4105a4";
-import { createScene } from "./scene.js?v=5f8f4105a4";
-import { createAudio } from "./audio.js?v=5f8f4105a4";
+import { GAME_NAME, GAME_TAGLINE, CONFIG } from "../shared/config.js?v=9481d864a2";
+import { normalize } from "../shared/match.js?v=9481d864a2";
+import { connect, practice as makePractice } from "./api.js?v=9481d864a2";
+import { createScene } from "./scene.js?v=9481d864a2";
+import { createAudio } from "./audio.js?v=9481d864a2";
 
 export const S = Object.freeze({
   LOADING: "LOADING", INTRO: "INTRO", COUNTDOWN: "COUNTDOWN", QUESTION_ACTIVE: "QUESTION_ACTIVE",
