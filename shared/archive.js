@@ -16,7 +16,7 @@
 // rewording can miss its matches. But "red planet" is a $200 clue and "Lake Baikal" a $1,600
 // one, and that's the kind of difference it's for.
 
-import { normalize } from "./match.js";
+import { normalize } from "./match.js?v=5f8f4105a4";
 
 const STOP = new Set("which what who whom whose where when how many much does did do the a an of in on at to for and or is was are were by with from as that this its it be been into than called name named known first made make only most more your their they there these those".split(" "));
 const stem = w => (w.length > 3 && w.endsWith("s") && !w.endsWith("ss") ? w.slice(0, -1) : w);
