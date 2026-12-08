@@ -6,11 +6,11 @@
 //
 // The server owns the clock. The countdown on screen is only a display of the server's
 // remaining time; when it hits zero we ask the server what happened.
-import { GAME_NAME, GAME_TAGLINE, CONFIG } from "../shared/config.js?v=9481d864a2";
-import { normalize } from "../shared/match.js?v=9481d864a2";
-import { connect, practice as makePractice } from "./api.js?v=9481d864a2";
-import { createScene } from "./scene.js?v=9481d864a2";
-import { createAudio } from "./audio.js?v=9481d864a2";
+import { GAME_NAME, GAME_TAGLINE, CONFIG } from "../shared/config.js?v=0115ce0e76";
+import { normalize } from "../shared/match.js?v=0115ce0e76";
+import { connect, practice as makePractice } from "./api.js?v=0115ce0e76";
+import { createScene } from "./scene.js?v=0115ce0e76";
+import { createAudio } from "./audio.js?v=0115ce0e76";
 
 export const S = Object.freeze({
   LOADING: "LOADING", INTRO: "INTRO", COUNTDOWN: "COUNTDOWN", QUESTION_ACTIVE: "QUESTION_ACTIVE",
@@ -618,6 +618,12 @@ async function boot() {
   measureStage();
   if (!api) return fatal("Can't reach the maze server. Check your connection and refresh.");
   game.daily = game.api = api;
+  if (api.mode === "demo") {
+    for (const a of document.querySelectorAll(".answers-link")) a.hidden = false;
+    // The demo ribbon is fixed to the bottom; keep the start and results screens clear of it.
+    const ribbon = $("demo-ribbon"), fit = () => document.body.style.setProperty("--ribbon-h", `${ribbon.offsetHeight}px`);
+    requestAnimationFrame(fit); addEventListener("resize", fit);
+  }
   if (api.mode === "demo") { $("demo-ribbon").hidden = false; $("mode-badge").hidden = false; $("mode-badge").textContent = "Demo"; }
   await loadSession();
 }

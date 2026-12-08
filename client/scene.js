@@ -7,8 +7,8 @@
 // Everything static is pre-rendered once into offscreen canvases (one per chamber, kept for the
 // two or three chambers in view), so a frame is a handful of drawImage calls plus the live bits:
 // flames, the runner, particles and the walls.
-import { mulberry32, hashString } from "../shared/rng.js?v=9481d864a2";
-import { createRunner } from "./runner.js?v=9481d864a2";
+import { mulberry32, hashString } from "../shared/rng.js?v=0115ce0e76";
+import { createRunner } from "./runner.js?v=0115ce0e76";
 
 const TAU = Math.PI * 2;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
