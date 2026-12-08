@@ -2,7 +2,7 @@
 // behind a password. Only a slow hash of the password is stored here, never the password itself.
 // This is a curtain, not a lock: the demo already ships the answers to every browser so it can
 // judge them, so anyone who reads the page's code can find them without the password.
-import { londonDate } from "../shared/date.js?v=0115ce0e76";
+import { londonDate } from "../shared/date.js?v=eb57c0e808";
 
 const PASSWORD = {   // PBKDF2-SHA256
   salt: "3935144529d8ef7988ec0afc0f628bd4",
@@ -53,7 +53,7 @@ function step(dir) {
 }
 
 async function open() {
-  try { ({ DAYS } = await import("./demo-data.js?v=0115ce0e76")); }
+  try { ({ DAYS } = await import("./demo-data.js?v=eb57c0e808")); }
   catch { $("err").textContent = "The answers are only in the demo build of the game."; return; }
   dates = Object.keys(DAYS).sort();
   $("lock").hidden = true;
