@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /answers.html
+
+Sitemap: https://enanprice.github.io/skedaddle/sitemap.xml
