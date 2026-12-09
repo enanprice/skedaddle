@@ -3,33 +3,25 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
-<title>Skedaddle Game – Free Daily Trivia Against the Clock</title>
-<meta name="description" content="Skedaddle is a free daily trivia game you play in your browser. Beat the clock: type any right answer before time runs out and the boulder catches you. New questions every day, no sign-up.">
-<meta name="robots" content="index, follow, max-image-preview:large">
-<meta name="keywords" content="skedaddle, skedaddle game, daily trivia, daily trivia game, free trivia game, trivia quiz">
+<title>SKEDADDLE – Free Daily Trivia Game</title>
+<meta name="description" content="SKEDADDLE is a free daily trivia game. 20 questions, one run a day: type any right answer before the boulder catches you. A new set every day, from easy to niche.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="SKEDADDLE">
-<meta property="og:title" content="Skedaddle Game – Free Daily Trivia Against the Clock">
-<meta property="og:locale" content="en_GB">
-<meta property="og:description" content="Beat the clock. Type any right answer before time runs out and the boulder catches you.">
+<meta property="og:title" content="SKEDADDLE – Free Daily Trivia Game">
+<meta property="og:description" content="20 questions, one run a day. Type any right answer before the boulder catches you.">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Skedaddle Game – Free Daily Trivia Against the Clock">
-<meta name="twitter:description" content="Beat the clock. Type any right answer before time runs out and the boulder catches you.">
-<meta name="twitter:image" content="https://enanprice.github.io/skedaddle/og.png">
 <link rel="canonical" href="https://enanprice.github.io/skedaddle/">
 <meta property="og:url" content="https://enanprice.github.io/skedaddle/">
 <meta property="og:image" content="https://enanprice.github.io/skedaddle/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Skedaddle daily trivia game: a runner racing a boulder">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"Skedaddle","alternateName":["SKEDADDLE","Skedaddle Game","Skedaddle Daily Trivia"],"url":"https://enanprice.github.io/skedaddle/","inLanguage":"en-GB"}</script>
-<script type="application/ld+json">{"@context":"https://schema.org","@type":["VideoGame","WebApplication"],"name":"Skedaddle","alternateName":["SKEDADDLE","Skedaddle trivia","Skedaddle daily trivia game"],"url":"https://enanprice.github.io/skedaddle/","image":"https://enanprice.github.io/skedaddle/og.png","description":"A free daily trivia game played against the clock. Type any right answer before time runs out and the boulder catches you.","genre":["Trivia","Quiz","Puzzle"],"gamePlatform":"Web browser","applicationCategory":"GameApplication","operatingSystem":"Any","inLanguage":"en-GB","isAccessibleForFree":true,"keywords":"skedaddle game, daily trivia, free trivia game, trivia quiz","offers":{"@type":"Offer","price":"0","priceCurrency":"GBP"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":["VideoGame","WebApplication"],"name":"Skedaddle","alternateName":["SKEDADDLE","Skedaddle trivia","Skedaddle daily trivia game"],"url":"https://enanprice.github.io/skedaddle/","image":"https://enanprice.github.io/skedaddle/og.png","description":"A free daily trivia game: 20 questions, one run a day. Type any right answer before the boulder catches you.","genre":["Trivia","Quiz","Puzzle"],"gamePlatform":"Web browser","applicationCategory":"GameApplication","operatingSystem":"Any","inLanguage":"en-GB","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"GBP"}}</script>
 <meta name="theme-color" content="#0b0908">
-<link rel="icon" href="favicon.svg?v=47a14106b5" type="image/svg+xml">
+<link rel="icon" href="favicon.svg?v=3eddf79f7a" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800;900&family=Alegreya+Sans:wght@400;500;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="client/style.css?v=47a14106b5">
+<link rel="stylesheet" href="client/style.css?v=3eddf79f7a">
 </head>
 <body>
 <canvas id="scene" aria-hidden="true"></canvas>
@@ -82,6 +74,7 @@
       </div>
       <div class="intro-bottom">
         <p class="intro-note" id="intro-note" role="status">Lighting the torches…</p>
+        <p class="intro-yday" id="intro-yday" hidden></p>
         <button class="btn primary" id="start" type="button" disabled>Start</button>
         <button class="btn" id="tour" type="button" hidden>Preview the whole route</button>
         <button class="linkish" id="practice-start" type="button" hidden>Practice run (doesn't count)</button>
@@ -117,8 +110,20 @@
           <dl class="stats-grid" id="stats"></dl>
         </section>
         <section class="board" id="board-block" aria-labelledby="board-h">
-          <h3 id="board-h">Today's runners</h3>
+          <div class="board-head">
+            <h3 id="board-h">Leaderboard</h3>
+            <div class="board-tabs" role="group" aria-label="Which day">
+              <button type="button" id="board-today" aria-pressed="true">Today</button>
+              <button type="button" id="board-yday" aria-pressed="false">Yesterday</button>
+            </div>
+          </div>
           <ol class="board-list" id="board"></ol>
+          <figure class="spread" id="spread" hidden>
+            <p class="beat" id="beat"></p>
+            <div class="bars" id="bars"></div>
+            <div class="bars-axis" aria-hidden="true"><span>0</span><span>5</span><span>10</span><span>15</span><span>20</span></div>
+            <figcaption class="board-note" id="spread-cap"></figcaption>
+          </figure>
           <p class="board-note" id="board-note"></p>
         </section>
         <div class="r-actions">
@@ -143,6 +148,6 @@
 <div class="sr-only" id="alert" aria-live="assertive" aria-atomic="true"></div>
 <section class="sr-only" aria-label="About SKEDADDLE"><h2>SKEDADDLE: a free daily trivia game</h2><p>SKEDADDLE is a free daily trivia game you play in your browser. Every day there are 20 new questions and you get one run. Each prompt has many right answers, such as a country that borders Germany or a member of Coldplay, and you type any one of them before the boulder catches you. You run from it through a temple, caves, jungle and river, then by jeep, rope bridge, mine cart and plane. Wrong guesses are free, but the clock is not. The questions get harder as you go, from things everyone knows to things only some people will get. A new set arrives every day and it is the same for everyone. No sign-up and no download.</p></section>
 <noscript><p class="noscript">SKEDADDLE needs JavaScript to run.</p></noscript>
-<script type="module" src="client/main.js?v=47a14106b5"></script>
+<script type="module" src="client/main.js?v=3eddf79f7a"></script>
 </body>
 </html>
