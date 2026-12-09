@@ -11,11 +11,11 @@
 //
 // Every zone's scenery is pre-rendered into repeating tiles (zones.js), kept for the current and
 // next zone only, so a frame is a handful of drawImage calls plus the live parts.
-import { mulberry32, hashString } from "../shared/rng.js?v=0c3dcd0ae3";
-import { createRunner, drawHat, HIP_H } from "./runner.js?v=0c3dcd0ae3";
-import { ZONES, zoneIndex, paintZoneSteps, WIPES } from "./zones.js?v=0c3dcd0ae3";
-import { VEHICLES, drawVehicle } from "./vehicles.js?v=0c3dcd0ae3";
-import { TAU, clamp, lerp, layer, grain, blob, texture } from "./paint.js?v=0c3dcd0ae3";
+import { mulberry32, hashString } from "../shared/rng.js?v=f4a8b301b4";
+import { createRunner, drawHat, HIP_H } from "./runner.js?v=f4a8b301b4";
+import { ZONES, zoneIndex, paintZoneSteps, WIPES } from "./zones.js?v=f4a8b301b4";
+import { VEHICLES, drawVehicle } from "./vehicles.js?v=f4a8b301b4";
+import { TAU, clamp, lerp, layer, grain, blob, texture } from "./paint.js?v=f4a8b301b4";
 
 const easeInOut = t => t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
 const easeIn = t => t * t * t;
