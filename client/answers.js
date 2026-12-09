@@ -2,7 +2,7 @@
 // behind a password. Only a slow hash of the password is stored here, never the password itself.
 // This is a curtain, not a lock: the demo already ships the answers to every browser so it can
 // judge them, so anyone who reads the page's code can find them without the password.
-import { londonDate } from "../shared/date.js?v=bb1806b4b8";
+import { londonDate } from "../shared/date.js?v=0c3dcd0ae3";
 
 const PASSWORD = {   // PBKDF2-SHA256
   salt: "3935144529d8ef7988ec0afc0f628bd4",
@@ -36,7 +36,7 @@ function render() {
   $("qs").innerHTML = qs.length ? qs.map(q => {
     const answers = q.answers.map(a => [a].flat());
     return `<li class="q">
-      <p class="meta">Chamber ${q.round} · ${esc(q.difficulty)} · ${esc(q.category)}</p>
+      <p class="meta">Stage ${q.round} · ${esc(q.difficulty)} · ${esc(q.category)}</p>
       <p class="prompt">${esc(q.question)} <span class="count">· ${answers.length} answer${answers.length === 1 ? "" : "s"}</span></p>
       <ul class="list">${answers.map(([main, ...alt]) => `<li>${esc(main)}${alt.length ? ` <small>(${alt.map(esc).join(", ")})</small>` : ""}</li>`).join("")}</ul>
       ${q.explanation ? `<p class="why">${esc(q.explanation)}</p>` : ""}
@@ -53,7 +53,7 @@ function step(dir) {
 }
 
 async function open() {
-  try { ({ DAYS } = await import("./demo-data.js?v=bb1806b4b8")); }
+  try { ({ DAYS } = await import("./demo-data.js?v=0c3dcd0ae3")); }
   catch { $("err").textContent = "The answers are only in the demo build of the game."; return; }
   dates = Object.keys(DAYS).sort();
   $("lock").hidden = true;

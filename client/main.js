@@ -6,16 +6,16 @@
 //
 // The server owns the clock. The countdown on screen is only a display of the server's
 // remaining time; when it hits zero we ask the server what happened.
-import { GAME_NAME, GAME_TAGLINE, CONFIG } from "../shared/config.js?v=bb1806b4b8";
-import { normalize } from "../shared/match.js?v=bb1806b4b8";
-import { connect, practice as makePractice } from "./api.js?v=bb1806b4b8";
-import { createScene } from "./scene.js?v=bb1806b4b8";
-import { createAudio } from "./audio.js?v=bb1806b4b8";
+import { GAME_NAME, GAME_TAGLINE, CONFIG } from "../shared/config.js?v=0c3dcd0ae3";
+import { normalize } from "../shared/match.js?v=0c3dcd0ae3";
+import { connect, practice as makePractice } from "./api.js?v=0c3dcd0ae3";
+import { createScene } from "./scene.js?v=0c3dcd0ae3";
+import { createAudio } from "./audio.js?v=0c3dcd0ae3";
 
 export const S = Object.freeze({
   LOADING: "LOADING", INTRO: "INTRO", COUNTDOWN: "COUNTDOWN", QUESTION_ACTIVE: "QUESTION_ACTIVE",
   ANSWER_PENDING: "ANSWER_PENDING", ANSWER_CORRECT_TRANSITION: "ANSWER_CORRECT_TRANSITION",
-  CRUSHED: "CRUSHED", ESCAPED: "ESCAPED", RESULTS: "RESULTS"
+  CRUSHED: "CRUSHED", ESCAPED: "ESCAPED", RESULTS: "RESULTS", TOUR: "TOUR"
 });
 
 const $ = id => document.getElementById(id);
@@ -38,7 +38,7 @@ window.__skedaddle = { get state() { return state; }, get game() { return game; 
 function setState(next) {
   state = next;
   document.body.dataset.state = next;
-  document.body.classList.toggle("playing", [S.COUNTDOWN, S.QUESTION_ACTIVE, S.ANSWER_PENDING, S.ANSWER_CORRECT_TRANSITION, S.CRUSHED, S.ESCAPED].includes(next));
+  document.body.classList.toggle("playing", [S.COUNTDOWN, S.QUESTION_ACTIVE, S.ANSWER_PENDING, S.ANSWER_CORRECT_TRANSITION, S.CRUSHED, S.ESCAPED, S.TOUR].includes(next));
 }
 
 // ---------- small UI helpers ----------
@@ -66,7 +66,7 @@ function applyBranding() {
   document.title = GAME_NAME;
   for (const el of document.querySelectorAll(".logo, .fatal-screen h2")) el.textContent = GAME_NAME;
   document.querySelector(".tagline").textContent = GAME_TAGLINE;
-  $("rules").textContent = `Chambers 1–${CONFIG.LATE_ROUND_START - 1}: ${CONFIG.TIMER_EARLY} seconds each. ` +
+  $("rules").textContent = `Stages 1–${CONFIG.LATE_ROUND_START - 1}: ${CONFIG.TIMER_EARLY} seconds each. ` +
     `${CONFIG.LATE_ROUND_START}–${CONFIG.ROUNDS}: ${CONFIG.TIMER_LATE}. Every prompt has lots of right answers ("A country that borders Germany"): type any one. Wrong guesses are free, so keep guessing; only the clock kills you.`;
 }
 
@@ -89,7 +89,9 @@ function drawTrail(round, doneCount) {
 }
 function setChamber(round, done, animate = false) {
   $("chamber").textContent = round;
-  $("map").setAttribute("aria-label", `Chamber ${round} of ${CONFIG.ROUNDS}`);
+  const z = scene.zoneFor(round);
+  $("map-label").textContent = z.name;
+  $("map").setAttribute("aria-label", `Stage ${round} of ${CONFIG.ROUNDS}: ${z.name}`);
   drawTrail(round, done);
   if (animate && !REDUCED) { const m = $("map"); m.classList.remove("advance"); void m.offsetWidth; m.classList.add("advance"); }
   document.body.classList.toggle("late", round >= CONFIG.LATE_ROUND_START);
@@ -109,7 +111,7 @@ function showPlay(on) {
   $("timer").classList.toggle("show", on);
 }
 // The input is never disabled while you play: on phones that would drop the keyboard between
-// chambers. Instead the form is marked locked and submissions are ignored outside a live question.
+// stages. Instead the form is marked locked and submissions are ignored outside a live question.
 function resetAnswer() {
   form.classList.remove("pending", "right", "wrong", "nope", "locked");
   input.value = ""; note.textContent = HINT;
@@ -134,10 +136,10 @@ function toIntro(kind, round = 1) {
   start.disabled = false;
   if (kind === "new") {
     start.textContent = "Start";
-    $("intro-note").textContent = game.mode === "practice" ? "Practice run: nothing is saved." : `Maze of ${niceDate(game.session.date)}`;
+    $("intro-note").textContent = game.mode === "practice" ? "Practice run: nothing is saved." : `Run of ${niceDate(game.session.date)}`;
   } else {
-    start.textContent = `Continue: chamber ${round}`;
-    $("intro-note").textContent = "Your run is still going. The clock starts when the next chamber opens.";
+    start.textContent = `Continue: stage ${round}`;
+    $("intro-note").textContent = "Your run is still going. The clock starts when the next stage begins.";
   }
   $("practice-start").hidden = game.mode !== "daily";
   start.focus({ preventScroll: true });
@@ -154,7 +156,7 @@ async function onStart() {
   input.focus({ preventScroll: true });
   let r;
   try { r = await game.api.start(); } catch { return connectionLost(); }
-  if (!r.run) return fatal("The maze didn't open. Refresh to try again.");
+  if (!r.run) return fatal("The run didn't start. Refresh to try again.");
   game.run = r.run;
   if (r.run.status === "crushed" || r.run.status === "escaped") return route(r.run);
   if (r.run.question) { $("intro").hidden = true; return beginQuestion(r.run, {}); }
@@ -204,8 +206,8 @@ function beginQuestion(run, { rtt = 0, resumed = false }) {
   scene.question(rem / game.limit, rem);
   audio.grindStart();
   const seconds = Math.round(rem / 1000);
-  say(`Chamber ${q.round} of ${CONFIG.ROUNDS}. ${seconds} seconds. ${q.text}`);
-  if (resumed) toast(`Back in chamber ${q.round}. The walls kept moving.`, 3000);
+  say(`Stage ${q.round} of ${CONFIG.ROUNDS}. ${seconds} seconds. ${q.text}`);
+  if (resumed) toast(`Back in stage ${q.round}. The boulder kept rolling.`, 3000);
   if (resumed && run.tries && run.tries.length) note.textContent = `Already tried: ${run.tries.join(", ")}`;
   if (document.activeElement !== input) input.focus({ preventScroll: true });
 }
@@ -241,7 +243,7 @@ async function submit() {
   return onCrushed(res);
 }
 
-/** A wrong guess costs nothing but time: the walls keep coming and you go again. */
+/** A wrong guess costs nothing but time: the boulder keeps coming and you go again. */
 function onWrongGuess(res, text) {
   game.tried.add(normalize(text));
   setState(S.QUESTION_ACTIVE);
@@ -268,7 +270,7 @@ async function onCorrect(res) {
   audio.play("chime"); audio.grindStop();
   const run = res.run;
   if (run.status === "escaped") {
-    say("Correct. That was the last chamber.");
+    say("Correct. That was the last stage.");
     await sleep(400);
     $("play").classList.add("away");
     setState(S.ESCAPED);
@@ -277,7 +279,7 @@ async function onCorrect(res) {
     audio.play("fanfare");
     return showResults(run);
   }
-  say(`Correct${res.fuzzy ? `, counted as ${res.answer}` : ""}. On to chamber ${run.round}.`);
+  say(`Correct${res.fuzzy ? `, counted as ${res.answer}` : ""}. On to stage ${run.round}.`);
   setTimeout(() => $("play").classList.add("away"), 380);
   await scene.correct(run.round);
   setChamber(run.round, run.round - 1, true);
@@ -304,7 +306,7 @@ async function onCrushed(res) {
   const timedOut = res.outcome === "late" || (last && (last.reason === "timeout" || last.reason === "late"));
   const reveal = many ? `${answer} would have done` : `It was ${answer}`;
   verdict("wrong", timedOut ? `✗ Out of time. ${reveal}` : `✗ ${reveal}`);
-  say(`Out of time. The walls closed. ${many ? `One answer was ${answer}` : `The answer was ${answer}`}.`, true);
+  say(`Out of time. The boulder caught you. ${many ? `One answer was ${answer}` : `The answer was ${answer}`}.`, true);
   await sleep(REDUCED ? 300 : 650);
   await scene.crush();
   showResults(res.run);
@@ -373,7 +375,7 @@ function route(run) {
 async function connectionLost() {
   if (game.offline) return;
   game.offline = true;
-  toast("Lost the connection. The walls don't wait, so reconnect quickly.", 4000);
+  toast("Lost the connection. The boulder doesn't wait, so reconnect quickly.", 4000);
   for (let i = 0; i < 60; i++) {
     await sleep(2000);
     try {
@@ -383,7 +385,7 @@ async function connectionLost() {
       return resync(s.run);
     } catch { /* still offline */ }
   }
-  fatal("Still can't reach the maze. Refresh when you're back online.");
+  fatal("Still can't reach the game. Refresh when you're back online.");
 }
 
 function fatal(msg) {
@@ -399,7 +401,7 @@ function shareText(run) {
     return !r ? "⬛" : !r.correct ? "🟥" : r.misses ? "🟨" : "🟩";
   }).join("");
   const lines = [`${GAME_NAME} ${run.date}`, `${run.score}/${CONFIG.ROUNDS} ${squares}`];
-  lines.push(run.status === "escaped" ? `Escaped. ${secs(run.totalMs)} total` : run.averageMs ? `${secs(run.averageMs)} average answer` : "Crushed in the first chamber");
+  lines.push(run.status === "escaped" ? `Escaped. ${secs(run.totalMs)} total` : run.averageMs ? `${secs(run.averageMs)} average answer` : "Caught in the first stage");
   if (game.api.mode === "remote") lines.push(location.origin + location.pathname);
   return lines.join("\n");
 }
@@ -414,18 +416,18 @@ async function showResults(run) {
   box.hidden = false;
   box.classList.toggle("escaped", run.status === "escaped");
   const practice = game.mode === "practice";
-  $("r-kicker").textContent = practice ? "Practice run" : `Maze of ${niceDate(run.date)}`;
+  $("r-kicker").textContent = practice ? "Practice run" : `Run of ${niceDate(run.date)}`;
   const reason = run.last && run.last.reason;
   $("r-title").textContent = run.status === "escaped" ? `You escaped ${GAME_NAME}`
-    : reason === "timeout" || reason === "late" ? `The walls caught you in chamber ${run.last.round}`
-    : reason === "abandoned" ? `You left the maze in chamber ${run.round}`
-    : `Crushed in chamber ${run.last ? run.last.round : run.round}`;
+    : reason === "timeout" || reason === "late" ? `The boulder caught you in stage ${run.last.round}`
+    : reason === "abandoned" ? `You stopped running in stage ${run.round}`
+    : `Caught in stage ${run.last ? run.last.round : run.round}`;
   $("r-score").textContent = run.score;
   $("r-avg").textContent = run.averageMs ? secs(run.averageMs) : "–";
   const fatalBox = $("fatal");
   if (run.last) {
     fatalBox.hidden = false;
-    $("fatal-q").textContent = `Chamber ${run.last.round}: ${run.last.text}`;
+    $("fatal-q").textContent = `Stage ${run.last.round}: ${run.last.text}`;
     $("fatal-a").textContent = answerLine(run.last);
     const guesses = run.last.guesses && run.last.guesses.length ? run.last.guesses : run.last.yourAnswer ? [run.last.yourAnswer] : [];
     $("fatal-you").textContent = reason === "abandoned" ? ""
@@ -452,7 +454,7 @@ async function showResults(run) {
   box.scrollTop = 0;
   box.focus({ preventScroll: true });
 
-  const summary = run.status === "escaped" ? `You escaped! ${run.score} of ${CONFIG.ROUNDS}.` : `${$("r-title").textContent}. ${run.score} of ${CONFIG.ROUNDS} chambers survived.`;
+  const summary = run.status === "escaped" ? `You escaped! ${run.score} of ${CONFIG.ROUNDS}.` : `${$("r-title").textContent}. ${run.score} of ${CONFIG.ROUNDS} stages survived.`;
   say(summary + (run.last ? ` ${answerLine(run.last)}.` : ""));
   if (practice) return;
 
@@ -494,6 +496,63 @@ function copyShare() {
   else fallback();
 }
 
+// ---------- preview tour: every zone, the take-off and a crash, with no questions ----------
+// Only in builds that ask for it (?preview in the address, or data-preview on <html>).
+const PREVIEW = /[?&#]preview\b/.test(location.href) || document.documentElement.dataset.preview === "1";
+const TOUR_STOPS = [
+  [1, "Stages 1–3: out of the temple"], [4, "Stages 4–5: through the caves"], [6, "Stages 6–7: into the jungle"],
+  [8, "Stages 8–9: across the river"], [10, "Stages 10–12: in the jeep"], [13, "Stages 13–14: over the rope bridge"],
+  [15, "Stages 15–17: down the mine in a cart"], [18, "Stages 18–20: to the plane"], [20, "Get stage 20 right and you take off"]
+];
+async function tour() {
+  if (state !== S.INTRO) return;
+  audio.unlock(); setMute();
+  setState(S.TOUR);
+  $("intro").hidden = true; $("results").hidden = true;
+  showPlay(true); resetAnswer(); lockAnswer();
+  input.placeholder = "Preview: nothing to type";
+  const show = (r, text) => {
+    setChamber(r, r - 1, r > 1);
+    $("q-tier").textContent = "preview"; $("q-cat").textContent = scene.zoneFor(r).name;
+    $("q-text").textContent = text; $("play").classList.remove("away");
+    say(text);
+  };
+  // The boulder closes in from the start of the clock to `to` (1 = far, 0 = caught) over `ms`.
+  const chase = async (r, ms, to) => {
+    scene.setRound(r); scene.question(1, ms);
+    $("timer").classList.add("show");
+    const t0 = performance.now();
+    for (let k = 0; k < 1; k = (performance.now() - t0) / ms) {
+      const frac = 1 - (1 - to) * k;
+      scene.setTimer(frac, to > 0 ? 15000 : ms * (1 - k));
+      $("timer-num").textContent = Math.max(0, Math.ceil(15 * frac));
+      await sleep(40);
+    }
+    $("timer").classList.remove("show");
+  };
+  scene.jumpTo(1); scene.countdown(); await sleep(800);
+  for (let i = 0; i < TOUR_STOPS.length; i++) {
+    const [r, text] = TOUR_STOPS[i];
+    show(r, text);
+    await chase(r, 2800, 0.4);
+    if (state !== S.TOUR) return;
+    audio.play("chime");
+    $("play").classList.add("away");
+    if (i < TOUR_STOPS.length - 1) await scene.correct(TOUR_STOPS[i + 1][0]);
+  }
+  await scene.escape(); audio.play("fanfare");
+  await sleep(2200);
+  // And what running out of time looks like.
+  scene.clearFade(); scene.jumpTo(11);
+  show(11, "And if the clock runs out…");
+  await chase(11, 2400, 0);
+  audio.grindStop();
+  await scene.crush();
+  await sleep(900);
+  scene.clearFade(); showPlay(false);
+  await loadSession();
+}
+
 async function startPractice() {
   audio.unlock(); setMute();
   let pool;
@@ -515,7 +574,7 @@ async function backToDaily() {
 
 async function loadSession() {
   let s;
-  try { s = await game.api.session(); } catch { return fatal("Can't reach the maze. Check your connection and try again."); }
+  try { s = await game.api.session(); } catch { return fatal("Can't reach the game. Check your connection and try again."); }
   game.session = s;
   game.nextAt = performance.now() + s.msToNext;
   route(s.run);
@@ -527,9 +586,9 @@ function frame(now) {
   const raw = (now - last) / 1000;
   const dt = Math.min(0.05, raw);
   last = now;
-  // If the phone can't keep up (most frames over ~22 ms), render at 1x instead of 1.5x.
-  if (document.visibilityState === "visible" && raw < 0.2) { frames++; if (raw > 0.022) slow++; }
-  if (frames >= 120) { if (slow > 80 && scene.degrade()) measureStage(); frames = slow = 0; }
+  // If the device can't keep up (a third of frames dropped), render the scene at a lower scale.
+  if (document.visibilityState === "visible" && raw < 0.2) { frames++; if (raw > 0.021) slow++; }
+  if (frames >= 120) { if (slow > 40 && scene.degrade()) measureStage(); frames = slow = 0; }
   if (state === S.QUESTION_ACTIVE || state === S.ANSWER_PENDING) {
     const rem = Math.max(0, game.deadline - now);
     const frac = rem / game.limit;
@@ -552,8 +611,8 @@ function frame(now) {
   if (state === S.RESULTS && game.mode === "daily" && now > nextTick) {
     nextTick = now + 250;
     const left = game.nextAt - now;
-    if (left > 0) $("next").innerHTML = `Next maze in <b>${hms(left)}</b>`;
-    else { $("next").textContent = "The next maze is open."; $("new-day").hidden = false; }
+    if (left > 0) $("next").innerHTML = `Next run in <b>${hms(left)}</b>`;
+    else { $("next").textContent = "The next run is open."; $("new-day").hidden = false; }
   }
   scene.update(dt);
   scene.draw();
@@ -570,6 +629,7 @@ scene.onEvent = (name, arg) => {
   else if (name === "daylight") audio.play("daylight");
 };
 $("start").addEventListener("click", onStart);
+$("tour").addEventListener("click", tour);
 $("practice-start").addEventListener("click", startPractice);
 $("practice").addEventListener("click", startPractice);
 $("back-daily").addEventListener("click", backToDaily);
@@ -616,7 +676,7 @@ async function boot() {
   const fonts = document.fonts ? Promise.race([document.fonts.ready, sleep(2500)]) : Promise.resolve();
   const [api] = await Promise.all([connect(), scene.prepare().then(measureStage), audio.preload(), fonts]);
   measureStage();
-  if (!api) return fatal("Can't reach the maze server. Check your connection and refresh.");
+  if (!api) return fatal("Can't reach the game server. Check your connection and refresh.");
   game.daily = game.api = api;
   if (api.mode === "demo") {
     for (const a of document.querySelectorAll(".answers-link")) a.hidden = false;
@@ -624,6 +684,7 @@ async function boot() {
     const ribbon = $("demo-ribbon"), fit = () => document.body.style.setProperty("--ribbon-h", `${ribbon.offsetHeight}px`);
     requestAnimationFrame(fit); addEventListener("resize", fit);
   }
+  if (PREVIEW) $("tour").hidden = false;
   if (api.mode === "demo") { $("demo-ribbon").hidden = false; $("mode-badge").hidden = false; $("mode-badge").textContent = "Demo"; }
   await loadSession();
 }
