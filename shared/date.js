@@ -1,5 +1,5 @@
 // Dates in the game's own time zone (UK time). The maze changes at 00:00 Europe/London, BST or GMT.
-import { CONFIG } from "./config.js?v=3eddf79f7a";
+import { CONFIG } from "./config.js?v=7de6193b30";
 
 const fmt = new Intl.DateTimeFormat("en-CA", {
   timeZone: CONFIG.TIME_ZONE, year: "numeric", month: "2-digit", day: "2-digit",
