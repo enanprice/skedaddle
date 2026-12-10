@@ -3,10 +3,10 @@
 //   demo     - for static hosting with no server (e.g. a shared preview link): the same service
 //              code runs in the browser against localStorage. Clearly labelled; not cheat-proof.
 //   practice - an unranked run over questions that are already public. Never touches stats.
-import { makeService } from "../shared/service.js?v=7de6193b30";
-import { pickRun, publicPool, questionsForDate } from "../shared/questions.js?v=7de6193b30";
-import { londonDate } from "../shared/date.js?v=7de6193b30";
-import { CONFIG } from "../shared/config.js?v=7de6193b30";
+import { makeService } from "../shared/service.js?v=1633e154ad";
+import { pickRun, publicPool, questionsForDate } from "../shared/questions.js?v=1633e154ad";
+import { londonDate } from "../shared/date.js?v=1633e154ad";
+import { CONFIG } from "../shared/config.js?v=1633e154ad";
 
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const clone = v => JSON.parse(JSON.stringify(v));
@@ -81,7 +81,8 @@ function demo({ DAYS, PRACTICE }) {
   const KEY = "skedaddle-demo-runs", RESETS = [
     ["2026-12-08 new bank", "2026-12-06"],
     ["2026-12-08 uk bands", "2026-12-08"],  // Metallica and Kiss swapped for Coldplay and Take That
-    ["2026-12-09 ai rated", "2026-12-09"]   // every day from 9 December re-dealt on the averaged AI ratings
+    ["2026-12-09 ai rated", "2026-12-09"],  // every day from 9 December re-dealt on the averaged AI ratings
+    ["2026-12-10 no repeats", "2026-12-10"] // re-dealt for teenagers, with no subject ever repeated
   ];
   let runs = {};
   try { runs = JSON.parse(localStorage.getItem(KEY) || "{}"); } catch { runs = {}; }
@@ -167,7 +168,7 @@ export async function connect() {
     if (base) await sleep(600 * (attempt + 1));
   }
   try {
-    const data = await import("./demo-data.js?v=7de6193b30");
+    const data = await import("./demo-data.js?v=1633e154ad");
     return demo(data);
   } catch {
     return null;
