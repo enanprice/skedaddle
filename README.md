@@ -9,4 +9,4 @@ Skedaddle is a daily trivia game you play in your browser. Every day there are 2
 - **It gets harder as you go,** from things everyone knows to things only some people will get.
 - A new set every day, the same for everyone. Practice runs don't count.
 
-No sign-up, no download, free.
+No sign-up, no download, free. [How to play Skedaddle](https://enanprice.github.io/skedaddle/about.html).
