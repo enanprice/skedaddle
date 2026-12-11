@@ -2,9 +2,9 @@
 // answers, stamps when each question was served, and decides whether an answer was right and on time.
 // A wrong guess costs nothing but time: you keep guessing until you're right or the walls meet.
 // Everything takes `now` as an argument so it can be tested without waiting.
-import { CONFIG, timeLimitMs, tierFor } from "./config.js?v=341254410f";
-import { judgeAny, normalize, displayAnswer, answerOptions, MAX_ANSWER_LENGTH } from "./match.js?v=341254410f";
-import { addDays } from "./date.js?v=341254410f";
+import { CONFIG, timeLimitMs, tierFor } from "./config.js?v=6cd548fbcd";
+import { judgeAny, normalize, displayAnswer, answerOptions, MAX_ANSWER_LENGTH } from "./match.js?v=6cd548fbcd";
+import { addDays } from "./date.js?v=6cd548fbcd";
 
 export const STATUS = Object.freeze({ READY: "ready", PLAYING: "playing", CRUSHED: "crushed", ESCAPED: "escaped" });
 

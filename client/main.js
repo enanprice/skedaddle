@@ -6,13 +6,13 @@
 //
 // The server owns the clock. The countdown on screen is only a display of the server's
 // remaining time; when it hits zero we ask the server what happened.
-import { GAME_NAME, GAME_TAGLINE, CONFIG } from "../shared/config.js?v=341254410f";
-import { normalize } from "../shared/match.js?v=341254410f";
-import { londonDate, addDays } from "../shared/date.js?v=341254410f";
-import { connect, practice as makePractice } from "./api.js?v=341254410f";
-import { setupOwner } from "./owner.js?v=341254410f";
-import { createScene } from "./scene.js?v=341254410f";
-import { createAudio } from "./audio.js?v=341254410f";
+import { GAME_NAME, GAME_TAGLINE, CONFIG } from "../shared/config.js?v=6cd548fbcd";
+import { normalize } from "../shared/match.js?v=6cd548fbcd";
+import { londonDate, addDays } from "../shared/date.js?v=6cd548fbcd";
+import { connect, practice as makePractice } from "./api.js?v=6cd548fbcd";
+import { setupOwner } from "./owner.js?v=6cd548fbcd";
+import { createScene } from "./scene.js?v=6cd548fbcd";
+import { createAudio } from "./audio.js?v=6cd548fbcd";
 
 export const S = Object.freeze({
   LOADING: "LOADING", INTRO: "INTRO", COUNTDOWN: "COUNTDOWN", QUESTION_ACTIVE: "QUESTION_ACTIVE",
@@ -404,7 +404,7 @@ function shareText(run) {
   }).join("");
   const lines = [`${GAME_NAME} ${run.date}`, `${run.score}/${CONFIG.ROUNDS} ${squares}`];
   lines.push(run.status === "escaped" ? `Escaped. ${secs(run.totalMs)} total` : run.averageMs ? `${secs(run.averageMs)} average answer` : "Caught in the first stage");
-  if (game.api.mode === "remote") lines.push(location.origin + location.pathname);
+  lines.push(playLink());
   return lines.join("\n");
 }
 
@@ -543,6 +543,23 @@ async function showYesterday() {
   el.innerHTML = b.beat == null ? "Yesterday you were the only runner."
     : `Yesterday you came <b>${ordinal(b.you.rank)}</b> of ${plural(b.total, "runner")}, ahead of <b>${b.beat}%</b>.`;
   el.hidden = false;
+}
+
+// Every shared result carries the link: a result without one is a dead end for whoever sees it.
+function playLink() {
+  const canon = document.querySelector('link[rel="canonical"]');
+  return canon ? canon.href : location.origin + location.pathname;
+}
+// Phones get the share sheet (WhatsApp, Snapchat, Messages...); computers copy the text.
+const SHEET = typeof navigator.share === "function" && matchMedia("(pointer: coarse)").matches;
+if (SHEET) $("share").textContent = "Share result";
+
+async function shareResult() {
+  if (SHEET) {
+    try { await navigator.share({ text: shareText(game.run) }); return; }
+    catch (e) { if (e && e.name === "AbortError") return; }   // they closed the sheet; anything else falls back to copying
+  }
+  copyShare();
 }
 
 function copyShare() {
@@ -692,7 +709,7 @@ $("tour").addEventListener("click", tour);
 $("practice-start").addEventListener("click", startPractice);
 $("practice").addEventListener("click", startPractice);
 $("back-daily").addEventListener("click", backToDaily);
-$("share").addEventListener("click", copyShare);
+$("share").addEventListener("click", shareResult);
 $("board-today").addEventListener("click", () => loadBoard("today"));
 $("board-yday").addEventListener("click", () => loadBoard("yday"));
 $("new-day").addEventListener("click", () => { scene.clearFade(); loadSession(); });
