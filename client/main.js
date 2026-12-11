@@ -6,12 +6,13 @@
 //
 // The server owns the clock. The countdown on screen is only a display of the server's
 // remaining time; when it hits zero we ask the server what happened.
-import { GAME_NAME, GAME_TAGLINE, CONFIG } from "../shared/config.js?v=1633e154ad";
-import { normalize } from "../shared/match.js?v=1633e154ad";
-import { londonDate, addDays } from "../shared/date.js?v=1633e154ad";
-import { connect, practice as makePractice } from "./api.js?v=1633e154ad";
-import { createScene } from "./scene.js?v=1633e154ad";
-import { createAudio } from "./audio.js?v=1633e154ad";
+import { GAME_NAME, GAME_TAGLINE, CONFIG } from "../shared/config.js?v=e9f3c43eab";
+import { normalize } from "../shared/match.js?v=e9f3c43eab";
+import { londonDate, addDays } from "../shared/date.js?v=e9f3c43eab";
+import { connect, practice as makePractice } from "./api.js?v=e9f3c43eab";
+import { setupOwner } from "./owner.js?v=e9f3c43eab";
+import { createScene } from "./scene.js?v=e9f3c43eab";
+import { createAudio } from "./audio.js?v=e9f3c43eab";
 
 export const S = Object.freeze({
   LOADING: "LOADING", INTRO: "INTRO", COUNTDOWN: "COUNTDOWN", QUESTION_ACTIVE: "QUESTION_ACTIVE",
@@ -738,7 +739,10 @@ async function boot() {
   measureStage();
   if (!api) return fatal("Can't reach the game server. Check your connection and refresh.");
   game.daily = game.api = api;
-  if (api.mode === "demo" || api.answersPage) for (const a of document.querySelectorAll(".answers-link")) a.hidden = false;
+  if (api.mode === "demo" || api.answersPage) {
+    for (const a of document.querySelectorAll(".answers-link")) a.hidden = false;
+    setupOwner(api.mode);
+  }
   if (api.mode === "demo") {
     // The demo ribbon is fixed to the bottom; keep the start and results screens clear of it.
     const ribbon = $("demo-ribbon"), fit = () => document.body.style.setProperty("--ribbon-h", `${ribbon.offsetHeight}px`);
