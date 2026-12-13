@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta name="skedaddle-api" content="https://skedaddle.skedaddle-game.workers.dev/">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <title>SKEDADDLE Daily Trivia – Free Quiz Game, New Every Day</title>
 <meta name="description" content="SKEDADDLE is a free daily trivia game. 20 questions, one run a day: type any right answer before the boulder catches you. A new set every day, from easy to niche.">
@@ -17,11 +18,11 @@
 <meta property="og:image:height" content="630">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":["VideoGame","WebApplication"],"name":"Skedaddle","alternateName":["SKEDADDLE","Skedaddle trivia","Skedaddle daily trivia game"],"url":"https://enanprice.github.io/skedaddle/","image":"https://enanprice.github.io/skedaddle/og.png","description":"A free daily trivia game: 20 questions, one run a day. Type any right answer before the boulder catches you.","genre":["Trivia","Quiz","Puzzle"],"gamePlatform":"Web browser","applicationCategory":"GameApplication","operatingSystem":"Any","inLanguage":"en-GB","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"GBP"}}</script>
 <meta name="theme-color" content="#0b0908">
-<link rel="icon" href="favicon.svg?v=6cd548fbcd" type="image/svg+xml">
+<link rel="icon" href="favicon.svg?v=2afb0af420" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800;900&family=Alegreya+Sans:wght@400;500;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="client/style.css?v=6cd548fbcd">
+<link href="https://fonts.googleapis.com/css2?family=IM+Fell+English+SC&family=Special+Elite&family=Alegreya:wght@500;700;800&family=Alegreya+Sans:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="client/style.css?v=2afb0af420">
 </head>
 <body>
 <canvas id="scene" aria-hidden="true"></canvas>
@@ -33,7 +34,7 @@
       <span class="map-count"><b id="chamber">1</b><span class="map-of">/20</span></span>
       <svg class="trail" id="trail" viewBox="0 0 120 18" aria-hidden="true"></svg>
     </div>
-    <div class="timer" id="timer" aria-hidden="true"><span id="timer-num">10</span><small>sec</small></div>
+    <div class="timer" id="timer" aria-hidden="true"><i class="timer-ring"></i><span id="timer-num">10</span><small>sec</small></div>
     <div class="hud-right">
       <span class="badge" id="mode-badge" hidden></span>
       <button class="icon-btn" id="mute" type="button" aria-pressed="true" aria-label="Sound is off. Turn sound on (M)">
@@ -66,9 +67,11 @@
     </section>
 
     <section class="intro" id="intro" hidden aria-labelledby="logo">
-      <div class="intro-top">
+      <div class="intro-top chart" id="chart">
+        <p class="chart-kicker" id="chart-kicker">Expedition map</p>
         <h1 class="logo" id="logo">SKEDADDLE</h1>
         <p class="tagline">20 questions. One boulder. One run a day.</p>
+        <svg class="route-map" id="route-map" role="img" aria-label="The route: temple, caves, jungle, river, jeep, rope bridge, mine and airstrip, twenty stages in all."></svg>
         <p class="intro-sub" id="intro-sub">Answer to stay ahead of the boulder. Guess as often as you like. Wrong guesses are free; the clock isn't.</p>
         <p class="rules" id="rules"></p>
       </div>
@@ -88,6 +91,8 @@
       <div class="sheet">
         <p class="r-kicker" id="r-kicker"></p>
         <h2 class="r-title" id="r-title"></h2>
+        <p class="r-rank" id="r-rank" hidden></p>
+        <svg class="route-map" id="log-map" role="img" aria-label="Where your run ended on the route"></svg>
         <div class="r-score">
           <div><strong id="r-score">0</strong><span>/20</span><small>stages survived</small></div>
           <div><strong id="r-avg">–</strong><small>average answer</small></div>
@@ -165,6 +170,6 @@
 <div class="sr-only" id="alert" aria-live="assertive" aria-atomic="true"></div>
 <section class="sr-only" aria-label="About SKEDADDLE"><h2>SKEDADDLE: a free daily trivia game</h2><p>SKEDADDLE is a free daily trivia game you play in your browser. Every day there are 20 new questions and you get one run. Each prompt has many right answers, such as a country that borders Germany or a member of Coldplay, and you type any one of them before the boulder catches you. You run from it through a temple, caves, jungle and river, then by jeep, rope bridge, mine cart and plane. Wrong guesses are free, but the clock is not. The questions get harder as you go, from things everyone knows to things only some people will get. A new set arrives every day and it is the same for everyone. No sign-up and no download. <a href="about.html">How to play SKEDADDLE</a>.</p></section>
 <noscript><p class="noscript">SKEDADDLE needs JavaScript to run.</p></noscript>
-<script type="module" src="client/main.js?v=6cd548fbcd"></script>
+<script type="module" src="client/main.js?v=2afb0af420"></script>
 </body>
 </html>

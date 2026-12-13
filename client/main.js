@@ -6,13 +6,14 @@
 //
 // The server owns the clock. The countdown on screen is only a display of the server's
 // remaining time; when it hits zero we ask the server what happened.
-import { GAME_NAME, GAME_TAGLINE, CONFIG } from "../shared/config.js?v=6cd548fbcd";
-import { normalize } from "../shared/match.js?v=6cd548fbcd";
-import { londonDate, addDays } from "../shared/date.js?v=6cd548fbcd";
-import { connect, practice as makePractice } from "./api.js?v=6cd548fbcd";
-import { setupOwner } from "./owner.js?v=6cd548fbcd";
-import { createScene } from "./scene.js?v=6cd548fbcd";
-import { createAudio } from "./audio.js?v=6cd548fbcd";
+import { GAME_NAME, GAME_TAGLINE, CONFIG } from "../shared/config.js?v=2afb0af420";
+import { normalize } from "../shared/match.js?v=2afb0af420";
+import { londonDate, addDays } from "../shared/date.js?v=2afb0af420";
+import { connect, practice as makePractice } from "./api.js?v=2afb0af420";
+import { setupOwner } from "./owner.js?v=2afb0af420";
+import { drawRoute, hangVines } from "./map.js?v=2afb0af420";
+import { createScene } from "./scene.js?v=2afb0af420";
+import { createAudio } from "./audio.js?v=2afb0af420";
 
 export const S = Object.freeze({
   LOADING: "LOADING", INTRO: "INTRO", COUNTDOWN: "COUNTDOWN", QUESTION_ACTIVE: "QUESTION_ACTIVE",
@@ -134,6 +135,9 @@ function toIntro(kind, round = 1) {
   scene.intro({ slam: kind === "new" });
   $("intro").classList.toggle("slam", kind === "new");
   setChamber(round, round - 1);
+  drawRoute($("route-map"), { reached: kind === "new" ? 0 : round });
+  hangVines($("chart"), [170, 0, 120]);
+  $("chart-kicker").textContent = game.mode === "practice" ? "Practice route" : `Expedition map · ${CONFIG.ROUNDS} stages`;
   const start = $("start");
   start.disabled = false;
   if (kind === "new") {
@@ -206,6 +210,7 @@ function beginQuestion(run, { rtt = 0, resumed = false }) {
   scene.setRound(q.round);
   const rem = Math.max(0, game.deadline - performance.now());
   scene.question(rem / game.limit, rem);
+  scene.clue(q.clue || null);
   audio.grindStart();
   const seconds = Math.round(rem / 1000);
   say(`Stage ${q.round} of ${CONFIG.ROUNDS}. ${seconds} seconds. ${q.text}`);
@@ -302,15 +307,18 @@ async function onCrushed(res) {
   setState(S.CRUSHED);
   $("timer").classList.remove("show");
   audio.grindStop();
+  lockAnswer();
   const last = res.run.last;
   const answer = res.answer || (last && last.answer) || "";
   const many = last && last.answers && last.answers.length > 1;
   const timedOut = res.outcome === "late" || (last && (last.reason === "timeout" || last.reason === "late"));
   const reveal = many ? `${answer} would have done` : `It was ${answer}`;
-  verdict("wrong", timedOut ? `✗ Out of time. ${reveal}` : `✗ ${reveal}`);
-  say(`Out of time. The boulder caught you. ${many ? `One answer was ${answer}` : `The answer was ${answer}`}.`, true);
-  await sleep(REDUCED ? 300 : 650);
-  await scene.crush();
+  note.textContent = "";
+  // The verdict lands with the boulder, not before it: nobody should read "out of time" while it's still rolling.
+  await scene.crush(() => {
+    verdict("wrong", timedOut ? `✗ Caught. ${reveal}` : `✗ ${reveal}`);
+    say(`The boulder caught you. ${many ? `One answer was ${answer}` : `The answer was ${answer}`}.`, true);
+  });
   showResults(res.run);
 }
 
@@ -404,6 +412,7 @@ function shareText(run) {
   }).join("");
   const lines = [`${GAME_NAME} ${run.date}`, `${run.score}/${CONFIG.ROUNDS} ${squares}`];
   lines.push(run.status === "escaped" ? `Escaped. ${secs(run.totalMs)} total` : run.averageMs ? `${secs(run.averageMs)} average answer` : "Caught in the first stage");
+  if (game.rank && game.rank.date === run.date && game.rank.beat != null) lines.push(`Ahead of ${game.rank.beat}% of today's runners`);
   lines.push(playLink());
   return lines.join("\n");
 }
@@ -425,6 +434,10 @@ async function showResults(run) {
     : reason === "abandoned" ? `You stopped running in stage ${run.round}`
     : `Caught in stage ${run.last ? run.last.round : run.round}`;
   $("r-score").textContent = run.score;
+  game.rank = null; $("r-rank").hidden = true;
+  const endedAt = run.status === "escaped" ? CONFIG.ROUNDS : run.last ? run.last.round : run.round;
+  drawRoute($("log-map"), { reached: endedAt, ended: run.status === "escaped" ? "escaped" : "crushed" });
+  hangVines(box.querySelector(".sheet"), [120, 60, 90]);
   $("r-avg").textContent = run.averageMs ? secs(run.averageMs) : "–";
   const fatalBox = $("fatal");
   if (run.last) {
@@ -521,6 +534,14 @@ function renderBoard(b) {
     else if (b.you) beat.innerHTML = yday ? "<strong>1st</strong>You were the only runner yesterday." : "<strong>1st</strong>You're the first runner home today. Check back later to see where you land.";
     else beat.textContent = yday ? "You didn't run yesterday." : "";
     beat.hidden = !beat.textContent;
+    // Today's standing also goes right under the headline, where every player sees it.
+    if (!yday && b.you && game.mode === "daily" && game.run && game.run.date === b.date) {
+      game.rank = { date: b.date, beat: b.beat };
+      const r = $("r-rank");
+      r.innerHTML = b.beat == null ? "First runner home today"
+        : `Ahead of <b>${b.beat}%</b> of today's runners <span>· ${ordinal(b.you.rank)} of ${b.total}</span>`;
+      r.hidden = false;
+    }
     $("spread-cap").textContent = "Stages survived by every runner, 0 to 20.";
   }
   $("board-note").textContent = game.daily.mode === "demo"
@@ -608,7 +629,10 @@ async function tour() {
   for (let i = 0; i < TOUR_STOPS.length; i++) {
     const [r, text] = TOUR_STOPS[i];
     show(r, text);
-    await chase(r, 2800, 0.4);
+    // Two stops show what a daily clue looks like: carved in the temple, towed over the river.
+    const egg = i === 0 || i === 3;
+    if (egg) scene.clue("Easter egg");
+    await chase(r, egg ? 6000 : 2800, 0.4);
     if (state !== S.TOUR) return;
     audio.play("chime");
     $("play").classList.add("away");
@@ -669,6 +693,7 @@ function frame(now) {
     const rem = Math.max(0, game.deadline - now);
     const frac = rem / game.limit;
     scene.setTimer(frac, rem);
+    $("timer").style.setProperty("--f", frac.toFixed(3));
     const shown = Math.ceil(rem / 1000);
     const num = $("timer-num");
     if (num.textContent !== String(shown)) {
