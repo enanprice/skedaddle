@@ -1,8 +1,8 @@
 // The route: eight stretches the explorer flees through, two or three questions each, with the
 // boulder behind them the whole way. Each zone paints its parallax layers once into tiles that
 // repeat seamlessly; the scene scrolls them and adds the live parts (flames, water, vehicles).
-import { mulberry32, hashString } from "../shared/rng.js?v=2afb0af420";
-import { TAU, lerp, rgb, mix, css, layer, wrap, grain, texture, blob, rock, leaf, frond, bush, tree, vine, cloud, ridge, vgrad, glow, grass } from "./paint.js?v=2afb0af420";
+import { mulberry32, hashString } from "../shared/rng.js?v=56bfb87c9c";
+import { TAU, lerp, rgb, mix, css, layer, wrap, grain, texture, blob, rock, leaf, frond, bush, tree, vine, cloud, ridge, vgrad, glow, grass } from "./paint.js?v=56bfb87c9c";
 
 /** mode: how the explorer moves. foot | swim | seat. vehicle: what they sit in. dark: lit by a light map. */
 export const ZONES = [

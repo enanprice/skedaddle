@@ -6,14 +6,14 @@
 //
 // The server owns the clock. The countdown on screen is only a display of the server's
 // remaining time; when it hits zero we ask the server what happened.
-import { GAME_NAME, GAME_TAGLINE, CONFIG } from "../shared/config.js?v=2afb0af420";
-import { normalize } from "../shared/match.js?v=2afb0af420";
-import { londonDate, addDays } from "../shared/date.js?v=2afb0af420";
-import { connect, practice as makePractice } from "./api.js?v=2afb0af420";
-import { setupOwner } from "./owner.js?v=2afb0af420";
-import { drawRoute, hangVines } from "./map.js?v=2afb0af420";
-import { createScene } from "./scene.js?v=2afb0af420";
-import { createAudio } from "./audio.js?v=2afb0af420";
+import { GAME_NAME, GAME_TAGLINE, CONFIG } from "../shared/config.js?v=56bfb87c9c";
+import { normalize } from "../shared/match.js?v=56bfb87c9c";
+import { londonDate, addDays } from "../shared/date.js?v=56bfb87c9c";
+import { connect, practice as makePractice } from "./api.js?v=56bfb87c9c";
+import { setupOwner } from "./owner.js?v=56bfb87c9c";
+import { drawRoute, hangVines } from "./map.js?v=56bfb87c9c";
+import { createScene } from "./scene.js?v=56bfb87c9c";
+import { createAudio } from "./audio.js?v=56bfb87c9c";
 
 export const S = Object.freeze({
   LOADING: "LOADING", INTRO: "INTRO", COUNTDOWN: "COUNTDOWN", QUESTION_ACTIVE: "QUESTION_ACTIVE",
@@ -67,7 +67,7 @@ function niceDate(iso) {
 function applyBranding() {
   // The HTML ships with %GAME_NAME% placeholders the server fills in; this covers any it missed.
   document.title = GAME_NAME;
-  for (const el of document.querySelectorAll(".logo, .fatal-screen h2")) el.textContent = GAME_NAME;
+  for (const el of document.querySelectorAll(".logo-word, .fatal-screen h2")) el.textContent = GAME_NAME;
   document.querySelector(".tagline").textContent = GAME_TAGLINE;
   $("rules").textContent = `Stages 1–${CONFIG.LATE_ROUND_START - 1}: ${CONFIG.TIMER_EARLY} seconds each. ` +
     `${CONFIG.LATE_ROUND_START}–${CONFIG.ROUNDS}: ${CONFIG.TIMER_LATE}. Every prompt has lots of right answers ("A country that borders Germany"): type any one. Wrong guesses are free, so keep guessing; only the clock kills you.`;
@@ -148,6 +148,7 @@ function toIntro(kind, round = 1) {
     $("intro-note").textContent = "Your run is still going. The clock starts when the next stage begins.";
   }
   $("practice-start").hidden = game.mode !== "daily";
+  practiceLabels();
   start.focus({ preventScroll: true });
 }
 
@@ -463,6 +464,7 @@ async function showResults(run) {
   // A leaderboard needs the game server: the demo only knows this device's runs, so it shows none.
   $("board-block").hidden = practice || game.daily.mode === "demo";
   $("practice").hidden = practice;
+  practiceLabels();
   $("back-daily").hidden = !practice;
   $("next").hidden = practice;
   $("new-day").hidden = true;
@@ -651,11 +653,30 @@ async function tour() {
   await loadSession();
 }
 
+// Practice is capped at PRACTICE_PER_DAY runs per browser per UK day. It's a nudge, not security:
+// practice never touches the leaderboard, so clearing site data to get more is harmless.
+const PRACTICE_PER_DAY = 5, PRACTICE_KEY = "skedaddle-practice-runs";
+function practiceUsed() {
+  try {
+    const v = JSON.parse(localStorage.getItem(PRACTICE_KEY) || "{}");
+    return v.date === londonDate(Date.now()) ? v.n | 0 : 0;
+  } catch { return 0; }
+}
+function practiceLabels() {
+  const left = Math.max(0, PRACTICE_PER_DAY - practiceUsed());
+  const text = left ? `Practice run (doesn't count) · ${left} left today` : "No practice runs left today";
+  for (const id of ["practice-start", "practice"]) { $(id).textContent = text; $(id).disabled = !left; }
+}
+
 async function startPractice() {
   audio.unlock(); setMute();
+  const used = practiceUsed();
+  if (used >= PRACTICE_PER_DAY) { practiceLabels(); return toast("That's your 5 practice runs for today. More tomorrow."); }
   let pool;
   try { pool = await game.daily.practicePool(); } catch { return toast("Couldn't load practice questions."); }
   game.api = makePractice(pool);
+  try { localStorage.setItem(PRACTICE_KEY, JSON.stringify({ date: londonDate(Date.now()), n: used + 1 })); } catch { /* private mode */ }
+  practiceLabels();
   game.mode = "practice";
   $("intro-yday").hidden = true;
   $("mode-badge").hidden = false; $("mode-badge").textContent = "Practice";
