@@ -3,7 +3,7 @@
 // password and the server checks it, so the answers never reach a browser without it. In the demo
 // build it's only a curtain: the demo ships the answers to every browser so it can judge them.
 // Either way only slow hashes of the password are stored, never the password itself.
-import { londonDate } from "../shared/date.js?v=13a92b8d5d";
+import { londonDate } from "../shared/date.js?v=c15b76e0c8";
 
 const PASSWORD = {   // PBKDF2-SHA256
   salt: "3935144529d8ef7988ec0afc0f628bd4",
@@ -70,7 +70,7 @@ function step(dir) {
 async function open(days) {
   if (days) DAYS = days;
   else {
-    try { ({ DAYS } = await import("./demo-data.js?v=13a92b8d5d")); }
+    try { ({ DAYS } = await import("./demo-data.js?v=c15b76e0c8")); }
     catch { $("err").textContent = "The answers are only in the demo build of the game."; return; }
   }
   dates = Object.keys(DAYS).sort();

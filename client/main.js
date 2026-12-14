@@ -6,14 +6,14 @@
 //
 // The server owns the clock. The countdown on screen is only a display of the server's
 // remaining time; when it hits zero we ask the server what happened.
-import { GAME_NAME, GAME_TAGLINE, CONFIG, TIP_URL } from "../shared/config.js?v=13a92b8d5d";
-import { normalize } from "../shared/match.js?v=13a92b8d5d";
-import { londonDate, addDays } from "../shared/date.js?v=13a92b8d5d";
-import { connect, practice as makePractice } from "./api.js?v=13a92b8d5d";
-import { setupOwner } from "./owner.js?v=13a92b8d5d";
-import { drawRoute, hangVines } from "./map.js?v=13a92b8d5d";
-import { createScene } from "./scene.js?v=13a92b8d5d";
-import { createAudio } from "./audio.js?v=13a92b8d5d";
+import { GAME_NAME, GAME_TAGLINE, CONFIG, TIP_URL } from "../shared/config.js?v=c15b76e0c8";
+import { normalize } from "../shared/match.js?v=c15b76e0c8";
+import { londonDate, addDays } from "../shared/date.js?v=c15b76e0c8";
+import { connect, practice as makePractice } from "./api.js?v=c15b76e0c8";
+import { setupOwner } from "./owner.js?v=c15b76e0c8";
+import { drawRoute, hangVines } from "./map.js?v=c15b76e0c8";
+import { createScene } from "./scene.js?v=c15b76e0c8";
+import { createAudio } from "./audio.js?v=c15b76e0c8";
 
 export const S = Object.freeze({
   LOADING: "LOADING", INTRO: "INTRO", COUNTDOWN: "COUNTDOWN", QUESTION_ACTIVE: "QUESTION_ACTIVE",
