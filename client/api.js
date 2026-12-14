@@ -3,10 +3,10 @@
 //   demo     - for static hosting with no server (e.g. a shared preview link): the same service
 //              code runs in the browser against localStorage. Clearly labelled; not cheat-proof.
 //   practice - an unranked run over questions that are already public. Never touches stats.
-import { makeService } from "../shared/service.js?v=56bfb87c9c";
-import { pickRun, publicPool, questionsForDate } from "../shared/questions.js?v=56bfb87c9c";
-import { londonDate } from "../shared/date.js?v=56bfb87c9c";
-import { CONFIG } from "../shared/config.js?v=56bfb87c9c";
+import { makeService } from "../shared/service.js?v=3ba2296fd5";
+import { pickRun, publicPool, questionsForDate } from "../shared/questions.js?v=3ba2296fd5";
+import { londonDate } from "../shared/date.js?v=3ba2296fd5";
+import { CONFIG } from "../shared/config.js?v=3ba2296fd5";
 
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const clone = v => JSON.parse(JSON.stringify(v));
@@ -50,6 +50,7 @@ function remote(base = "") {
     state: () => call("GET", "api/run/state"),
     leaderboard: date => call("GET", "api/leaderboard" + (date ? `?date=${encodeURIComponent(date)}` : "")),
     stats: () => call("GET", "api/stats"),
+    setName: name => call("POST", "api/name", { name }),
     practicePool: async () => (await call("GET", "api/practice")).questions || []
   };
 }
@@ -71,6 +72,7 @@ function local(service, playerId, extra) {
     state: wrap(() => service.state(playerId)),
     leaderboard: wrap(date => service.leaderboard(date || null, playerId)),
     stats: wrap(() => service.stats(playerId)),
+    setName: wrap(name => service.setName(playerId, name)),
     ...extra
   };
 }
@@ -168,7 +170,7 @@ export async function connect() {
     if (base) await sleep(600 * (attempt + 1));
   }
   try {
-    const data = await import("./demo-data.js?v=56bfb87c9c");
+    const data = await import("./demo-data.js?v=3ba2296fd5");
     return demo(data);
   } catch {
     return null;

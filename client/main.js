@@ -6,14 +6,14 @@
 //
 // The server owns the clock. The countdown on screen is only a display of the server's
 // remaining time; when it hits zero we ask the server what happened.
-import { GAME_NAME, GAME_TAGLINE, CONFIG } from "../shared/config.js?v=56bfb87c9c";
-import { normalize } from "../shared/match.js?v=56bfb87c9c";
-import { londonDate, addDays } from "../shared/date.js?v=56bfb87c9c";
-import { connect, practice as makePractice } from "./api.js?v=56bfb87c9c";
-import { setupOwner } from "./owner.js?v=56bfb87c9c";
-import { drawRoute, hangVines } from "./map.js?v=56bfb87c9c";
-import { createScene } from "./scene.js?v=56bfb87c9c";
-import { createAudio } from "./audio.js?v=56bfb87c9c";
+import { GAME_NAME, GAME_TAGLINE, CONFIG } from "../shared/config.js?v=3ba2296fd5";
+import { normalize } from "../shared/match.js?v=3ba2296fd5";
+import { londonDate, addDays } from "../shared/date.js?v=3ba2296fd5";
+import { connect, practice as makePractice } from "./api.js?v=3ba2296fd5";
+import { setupOwner } from "./owner.js?v=3ba2296fd5";
+import { drawRoute, hangVines } from "./map.js?v=3ba2296fd5";
+import { createScene } from "./scene.js?v=3ba2296fd5";
+import { createAudio } from "./audio.js?v=3ba2296fd5";
 
 export const S = Object.freeze({
   LOADING: "LOADING", INTRO: "INTRO", COUNTDOWN: "COUNTDOWN", QUESTION_ACTIVE: "QUESTION_ACTIVE",
@@ -522,6 +522,8 @@ function renderBoard(b) {
     list.append(li);
   }
 
+  nameForm(yday ? null : b.you);
+
   const spread = $("spread");
   spread.hidden = !b.total;
   if (b.total) {
@@ -552,6 +554,38 @@ function renderBoard(b) {
     : yday ? `Final standings: ${plural(b.total, "runner")}. Ties go to the faster total time.`
     : `${plural(b.total, "runner")} so far today, updating as people finish. Ties go to the faster total time.`;
 }
+// Naming your run: only once today's run is finished (the server checks too), only on today's board.
+const NAME_KEY = "skedaddle-name";
+const NAME_HINT = "Goes on today's board. 3 to 16 characters. Not your full real name.";
+function nameForm(you) {
+  const form = $("name-form"), input = $("name-input");
+  form.hidden = !(you && game.mode === "daily" && game.daily.mode !== "demo");
+  if (form.hidden || document.activeElement === input || form.dataset.date === todayDate()) return;
+  form.dataset.date = todayDate();
+  let saved = "";
+  try { saved = localStorage.getItem(NAME_KEY) || ""; } catch { /* private mode */ }
+  input.value = you.named ? you.name : saved;
+}
+$("name-form").addEventListener("submit", async e => {
+  e.preventDefault();
+  const input = $("name-input"), hint = $("name-hint"), btn = $("name-save");
+  btn.disabled = true;
+  const out = await game.daily.setName(input.value).catch(() => null);
+  btn.disabled = false;
+  if (!out || out.error) {
+    hint.textContent = (out && out.message) || "Couldn't save that. Try again.";
+    hint.classList.add("bad");
+    return;
+  }
+  hint.textContent = NAME_HINT;
+  hint.classList.remove("bad");
+  input.value = out.name || "";
+  try { out.name ? localStorage.setItem(NAME_KEY, out.name) : localStorage.removeItem(NAME_KEY); } catch { /* private mode */ }
+  toast(out.name ? `Saved. You're "${out.name}" on today's board.` : "Name cleared.");
+  input.blur();
+  loadBoard("today");
+});
+
 setInterval(() => {
   if (state === S.RESULTS && game.mode === "daily" && boardView.day === "today" && game.daily.mode === "remote" && document.visibilityState === "visible") loadBoard("today");
 }, 30_000);
