@@ -6,14 +6,14 @@
 //
 // The server owns the clock. The countdown on screen is only a display of the server's
 // remaining time; when it hits zero we ask the server what happened.
-import { GAME_NAME, GAME_TAGLINE, CONFIG } from "../shared/config.js?v=7f7010ab70";
-import { normalize } from "../shared/match.js?v=7f7010ab70";
-import { londonDate, addDays } from "../shared/date.js?v=7f7010ab70";
-import { connect, practice as makePractice } from "./api.js?v=7f7010ab70";
-import { setupOwner } from "./owner.js?v=7f7010ab70";
-import { drawRoute, hangVines } from "./map.js?v=7f7010ab70";
-import { createScene } from "./scene.js?v=7f7010ab70";
-import { createAudio } from "./audio.js?v=7f7010ab70";
+import { GAME_NAME, GAME_TAGLINE, CONFIG, TIP_URL } from "../shared/config.js?v=13a92b8d5d";
+import { normalize } from "../shared/match.js?v=13a92b8d5d";
+import { londonDate, addDays } from "../shared/date.js?v=13a92b8d5d";
+import { connect, practice as makePractice } from "./api.js?v=13a92b8d5d";
+import { setupOwner } from "./owner.js?v=13a92b8d5d";
+import { drawRoute, hangVines } from "./map.js?v=13a92b8d5d";
+import { createScene } from "./scene.js?v=13a92b8d5d";
+import { createAudio } from "./audio.js?v=13a92b8d5d";
 
 export const S = Object.freeze({
   LOADING: "LOADING", INTRO: "INTRO", COUNTDOWN: "COUNTDOWN", QUESTION_ACTIVE: "QUESTION_ACTIVE",
@@ -461,6 +461,10 @@ async function showResults(run) {
   $("share-block").hidden = practice;
   $("sharebox").hidden = true;
   $("stats-block").hidden = practice;
+  // Tip jar: daily results only, and only once the owner has set a real Ko-fi link.
+  const tip = /^https:\/\/ko-fi\.com\/[\w-]+\/?$/.test(TIP_URL) && !practice && game.daily.mode !== "demo";
+  $("tip").hidden = !tip;
+  if (tip) $("tip-link").href = TIP_URL;
   // A leaderboard needs the game server: the demo only knows this device's runs, so it shows none.
   $("board-block").hidden = practice || game.daily.mode === "demo";
   $("practice").hidden = practice;

@@ -1,7 +1,7 @@
 // The expedition map (start and results screens) and the hanging vines, drawn as inline SVG in
 // ink on parchment. Flat and still on purpose: the scene behind does the moving.
-import { ZONES } from "./zones.js?v=7f7010ab70";
-import { CONFIG } from "../shared/config.js?v=7f7010ab70";
+import { ZONES } from "./zones.js?v=13a92b8d5d";
+import { CONFIG } from "../shared/config.js?v=13a92b8d5d";
 
 const NS = "http://www.w3.org/2000/svg";
 const el = (name, attrs = {}, parent) => {
