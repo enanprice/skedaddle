@@ -1,9 +1,9 @@
 // The game's API, independent of HTTP. The Node server wraps it; the offline demo runs it in the browser.
 // `store` keeps runs, `questions.forDate(date)` returns the day's 20 questions, `clock()` returns ms.
-import { CONFIG } from "./config.js?v=3ba2296fd5";
-import { checkName } from "./names.js?v=3ba2296fd5";
-import { londonDate, msUntilNextLondonMidnight, addDays } from "./date.js?v=3ba2296fd5";
-import { createRun, serveRound, settleTimeout, submitAnswer, publicView, compareRuns, playerStats, isOver, averageMs, abandonRun } from "./engine.js?v=3ba2296fd5";
+import { CONFIG } from "./config.js?v=09cc12c22a";
+import { checkName } from "./names.js?v=09cc12c22a";
+import { londonDate, msUntilNextLondonMidnight, addDays } from "./date.js?v=09cc12c22a";
+import { createRun, serveRound, settleTimeout, submitAnswer, publicView, compareRuns, playerStats, isOver, averageMs, abandonRun } from "./engine.js?v=09cc12c22a";
 
 // A run belongs to the UK date it started on. One started at 23:59 keeps its own questions after
 // midnight, as long as the player is still at it; a run left untouched this long is over.
@@ -101,6 +101,10 @@ export function makeService({ store, questions, clock = Date.now }) {
       if (v.name) run.name = v.name; else delete run.name;
       store.put(run);
       return { ok: true, name: v.name };
+    },
+    /** Delete every run this player has made. Their browser drops its ID afterwards, so nothing links back. */
+    forget(playerId) {
+      return { ok: true, removed: store.removePlayer ? store.removePlayer(playerId) : 0 };
     },
     stats(playerId) {
       return playerStats(store.forPlayer(playerId), today());

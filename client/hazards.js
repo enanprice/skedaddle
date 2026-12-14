@@ -4,7 +4,7 @@
 //
 // Hazards live in ground coordinates: the ground layer scrolls 1:1 with the scene's x, so a
 // hazard at world x `wx` is on screen at wx - st.x.
-import { TAU, clamp } from "./paint.js?v=3ba2296fd5";
+import { TAU, clamp } from "./paint.js?v=09cc12c22a";
 
 const KIND = { temple: "block", cavern: "stalactite", jungle: "tree", jeep: "ramp", mine: "rock" };
 const SKY = { temple: "bats", cavern: "bats", mine: "bats", jungle: "birds", river: "birds", jeep: "birds", gorge: "birds", airstrip: "birds" };
