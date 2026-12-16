@@ -1,8 +1,9 @@
 // The route: eight stretches the explorer flees through, two or three questions each, with the
 // boulder behind them the whole way. Each zone paints its parallax layers once into tiles that
 // repeat seamlessly; the scene scrolls them and adds the live parts (flames, water, vehicles).
-import { mulberry32, hashString } from "../shared/rng.js?v=c15b76e0c8";
-import { TAU, lerp, rgb, mix, css, layer, wrap, grain, texture, blob, rock, leaf, frond, bush, tree, vine, cloud, ridge, vgrad, glow, grass } from "./paint.js?v=c15b76e0c8";
+import { mulberry32, hashString } from "../shared/rng.js?v=0a3e392b5e";
+import { festive, decorate } from "./festive.js?v=0a3e392b5e";
+import { TAU, lerp, rgb, mix, css, layer, wrap, grain, texture, blob, rock, leaf, frond, bush, tree, vine, cloud, ridge, vgrad, glow, grass } from "./paint.js?v=0a3e392b5e";
 
 /** mode: how the explorer moves. foot | swim | seat. vehicle: what they sit in. dark: lit by a light map. */
 export const ZONES = [
@@ -42,6 +43,7 @@ export function* paintZoneSteps(id, o) {
   const art = yield* PAINTERS[id]({ ...o, rnd, G: grain(rnd) });
   yield;
   detail(id, art, { ...o, rnd: mulberry32(hashString("detail:" + id)) });
+  if (festive()) { yield; decorate(id, art, { ...o, rnd: mulberry32(hashString("festive:" + id)) }); }
   return art;
 }
 

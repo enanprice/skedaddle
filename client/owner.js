@@ -1,7 +1,7 @@
 // The owner's stats panel, opened from "Player stats (owner)" in the game. Behind the answers-page
 // password: the browser stretches it (PBKDF2) and the game server checks it, as on the answers page,
 // and unlocking either one unlocks both for this browser session.
-import { serverBase } from "./api.js?v=c15b76e0c8";
+import { serverBase } from "./api.js?v=0a3e392b5e";
 
 const SERVER_SALT = "a55568ab7b73ef1755b215fb9b9150cb";   // must match the worker's ANSWERS_SALT
 const ITERATIONS = 310000;

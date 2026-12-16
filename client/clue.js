@@ -6,7 +6,7 @@
 //   mine     chalked on a pit prop
 //   open sky towed on a banner behind a biplane (river, jeep, rope bridge, airstrip)
 // Carriers ride the parallax of the layer they belong to, so they sit in the world, not on the glass.
-import { TAU } from "./paint.js?v=c15b76e0c8";
+import { TAU } from "./paint.js?v=0a3e392b5e";
 
 const CARRIER = { temple: ["tablet", 0.72], cavern: ["ochre", 0.75], jungle: ["sign", 0.62], mine: ["chalk", 0.6],
                   river: ["plane"], jeep: ["plane"], gorge: ["plane"], airstrip: ["plane"] };

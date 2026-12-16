@@ -1,8 +1,8 @@
 // Daily questions: validation and the "which 20 questions today" rule. Pure functions, no file access.
-import { CONFIG, tierFor } from "./config.js?v=c15b76e0c8";
-import { seededShuffle } from "./rng.js?v=c15b76e0c8";
-import { addDays } from "./date.js?v=c15b76e0c8";
-import { judgeAny, answerOptions } from "./match.js?v=c15b76e0c8";
+import { CONFIG, tierFor } from "./config.js?v=0a3e392b5e";
+import { seededShuffle } from "./rng.js?v=0a3e392b5e";
+import { addDays } from "./date.js?v=0a3e392b5e";
+import { judgeAny, answerOptions } from "./match.js?v=0a3e392b5e";
 
 const DIFFICULTIES = CONFIG.TIERS.map(t => t.name);
 const norm = s => String(s).toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();

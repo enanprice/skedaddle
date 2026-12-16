@@ -6,14 +6,15 @@
 //
 // The server owns the clock. The countdown on screen is only a display of the server's
 // remaining time; when it hits zero we ask the server what happened.
-import { GAME_NAME, GAME_TAGLINE, CONFIG, TIP_URL } from "../shared/config.js?v=c15b76e0c8";
-import { normalize } from "../shared/match.js?v=c15b76e0c8";
-import { londonDate, addDays } from "../shared/date.js?v=c15b76e0c8";
-import { connect, practice as makePractice } from "./api.js?v=c15b76e0c8";
-import { setupOwner } from "./owner.js?v=c15b76e0c8";
-import { drawRoute, hangVines } from "./map.js?v=c15b76e0c8";
-import { createScene } from "./scene.js?v=c15b76e0c8";
-import { createAudio } from "./audio.js?v=c15b76e0c8";
+import { GAME_NAME, GAME_TAGLINE, CONFIG, TIP_URL } from "../shared/config.js?v=0a3e392b5e";
+import { normalize } from "../shared/match.js?v=0a3e392b5e";
+import { londonDate, addDays } from "../shared/date.js?v=0a3e392b5e";
+import { festive } from "./festive.js?v=0a3e392b5e";
+import { connect, practice as makePractice } from "./api.js?v=0a3e392b5e";
+import { setupOwner } from "./owner.js?v=0a3e392b5e";
+import { drawRoute, hangVines } from "./map.js?v=0a3e392b5e";
+import { createScene } from "./scene.js?v=0a3e392b5e";
+import { createAudio } from "./audio.js?v=0a3e392b5e";
 
 export const S = Object.freeze({
   LOADING: "LOADING", INTRO: "INTRO", COUNTDOWN: "COUNTDOWN", QUESTION_ACTIVE: "QUESTION_ACTIVE",
@@ -28,6 +29,11 @@ const form = $("answer-form"), input = $("answer"), note = $("answer-note");
 const HINT = note.textContent;
 
 const audio = createAudio();
+// Christmas dressing: snow on the panels and a hat on the logo (the zones dress themselves).
+if (festive()) {
+  document.body.classList.add("festive");
+  for (const el of document.querySelectorAll(".plaque, .chart, .sheet")) el.insertAdjacentHTML("afterbegin", '<i class="snowcap" aria-hidden="true"></i>');
+}
 const scene = createScene($("scene"), { reduced: REDUCED });
 let state = S.LOADING;
 const game = {

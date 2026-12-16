@@ -11,14 +11,15 @@
 //
 // Every zone's scenery is pre-rendered into repeating tiles (zones.js), kept for the current and
 // next zone only, so a frame is a handful of drawImage calls plus the live parts.
-import { mulberry32, hashString } from "../shared/rng.js?v=c15b76e0c8";
-import { createRunner, drawHat, HIP_H } from "./runner.js?v=c15b76e0c8";
-import { createWorld } from "./world.js?v=c15b76e0c8";
-import { ZONES, zoneIndex, paintZoneSteps, WIPES } from "./zones.js?v=c15b76e0c8";
-import { VEHICLES, drawVehicle } from "./vehicles.js?v=c15b76e0c8";
-import { TAU, clamp, lerp, layer, grain, blob, texture } from "./paint.js?v=c15b76e0c8";
-import { createHazards } from "./hazards.js?v=c15b76e0c8";
-import { createClue } from "./clue.js?v=c15b76e0c8";
+import { festive, sleigh } from "./festive.js?v=0a3e392b5e";
+import { mulberry32, hashString } from "../shared/rng.js?v=0a3e392b5e";
+import { createRunner, drawHat, HIP_H } from "./runner.js?v=0a3e392b5e";
+import { createWorld } from "./world.js?v=0a3e392b5e";
+import { ZONES, zoneIndex, paintZoneSteps, WIPES } from "./zones.js?v=0a3e392b5e";
+import { VEHICLES, drawVehicle } from "./vehicles.js?v=0a3e392b5e";
+import { TAU, clamp, lerp, layer, grain, blob, texture } from "./paint.js?v=0a3e392b5e";
+import { createHazards } from "./hazards.js?v=0a3e392b5e";
+import { createClue } from "./clue.js?v=0a3e392b5e";
 
 const easeInOut = t => t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
 const easeIn = t => t * t * t;
@@ -331,6 +332,15 @@ export function createScene(canvas, { reduced = false } = {}) {
 
     st.v = lerp(st.v, st.vT, Math.min(1, dt * st.vEase));
     st.x += st.v * dt;
+    if (st.takeoff) {
+      // Rolls, rotates, climbs, then keeps climbing ever more gently: no sudden stop at the top.
+      const T = st.takeoff, s = Math.max(0, (st.t - T.start) / T.dur), s2 = s * s;
+      // Slow roll-off, a steepening climb to the planned height at s = 1, then a gentle level-off
+      // that meets it with the same speed (no kink), settling 30% higher.
+      st.lift = T.top * (s < 1 ? (3 * s2 - s2 * s) / 2 : 1 + 0.3 * (1 - Math.exp(-5 * (s - 1))));
+      st.pitch = 0.16 * Math.sin(Math.min(1, s * 1.6) * Math.PI / 2) / (1 + 0.9 * s2);
+      st.escapeLight = Math.min(1, s);
+    }
 
     // Boulder.
     const b = st.b, prevX = boulderX();
@@ -592,6 +602,37 @@ export function createScene(canvas, { reduced = false } = {}) {
     ctx.restore();
   }
 
+  // Falling snow over everything at Christmas (festive.js); lighter underground, none with reduced motion.
+  const flakes = [];
+  if (festive() && !reduced) for (let k = 0; k < 110; k++) flakes.push({ x: Math.random(), y: Math.random(), r: 0.5 + Math.random() * 1.6, p: Math.random() * TAU });
+  let snowT = null;
+  // Santa crosses the sky now and then, behind the trees, in the outdoor zones.
+  const santa = festive();
+  function drawSanta() {
+    if (!santa || zone().dark) return;
+    const span = W + 400 * u, period = reduced ? 1e9 : 14;
+    const k = (st.t % period) / period, x = -200 * u + k * span * 1.2;
+    if (x > W + 200 * u) return;
+    sleigh(ctx, x, H * 0.3 + Math.sin(st.t * 1.3) * 6 * u, u * 1.9);
+  }
+  function drawSnow() {
+    if (!flakes.length) return;
+    const dt = snowT === null ? 0 : clamp(st.t - snowT, 0, 0.1); snowT = st.t;
+    const dark = zone().dark, n = dark ? flakes.length / 3 : flakes.length, run = zone().speed * u;
+    ctx.fillStyle = dark ? "rgba(235,240,250,0.55)" : "rgba(255,255,255,0.9)";
+    ctx.beginPath();
+    for (let k = 0; k < n; k++) {
+      const f = flakes[k];
+      f.y += (16 + f.r * 14) * u * dt / H; f.p += dt * (0.8 + f.r * 0.3);
+      f.x += (Math.sin(f.p) * 6 * u - run * 0.12 * f.r) * dt / W;
+      if (f.y > 1.02) { f.y = -0.02; f.x = Math.random(); }
+      f.x = ((f.x % 1) + 1) % 1;
+      const x = f.x * W, y = f.y * H, r = f.r * u * 0.9;
+      ctx.moveTo(x + r, y); ctx.arc(x, y, r, 0, TAU);
+    }
+    ctx.fill();
+  }
+
   function drawParticles() {
     for (const p of parts) {
       const a = clamp(p.life, 0, 1);
@@ -692,6 +733,7 @@ export function createScene(canvas, { reduced = false } = {}) {
     if (zoom > 1.0005) { const cx = hipX(), cy = floorY - rh * 0.7; ctx.translate(cx, cy); ctx.scale(zoom, zoom); ctx.translate(-cx, -cy); }
     A.layers.forEach((l, i) => {
       tiled(l.L, l.f);
+      if (i === 0) drawSanta();
       if (i === 1) drawWaterfall(A);
       for (const t of A.lights) if (t.layer === i && t.kind === "torch") for (const x of repeats(t.x, l.f)) flame(x, t.y, t.x * 0.01, 1);
       if (i === A.layers.length - 2) { clue.drawSky(ctx); hazards.drawSky(ctx); }
@@ -710,6 +752,7 @@ export function createScene(canvas, { reduced = false } = {}) {
     drawParticles();
     drawLights(A);
     for (const l of A.fore) tiled(l.L, l.f);
+    drawSnow();
     ctx.restore();
 
     if (vignette) ctx.drawImage(vignette.c, 0, 0, W, H);
@@ -730,10 +773,12 @@ export function createScene(canvas, { reduced = false } = {}) {
   function restBoulder() { const b = st.b; b.mode = "rest"; b.gap = gapFor(1); b.y = 0; b.vy = 0; b.landed = true; b.onPass = null; b.lastX = null; }
   function resetLook() {
     timers.length = 0; parts.length = 0; debris.length = 0; clue.clear(); hazards.clear(); st.b.hy = st.b.hvy = 0;
-    st.fade = st.fadeTo = 0; st.silhouette = 0; st.escapeLight = 0; st.lift = 0; st.pitch = 0; st.wrecked = false; st.wipe = null;
+    st.fade = st.fadeTo = 0; st.silhouette = 0; st.escapeLight = 0; st.lift = 0; st.pitch = 0; st.takeoff = null; st.wrecked = false; st.wipe = null;
     runner.reset();
   }
 
+  // ?trace: lets a test read the live state (used to check the take-off runs smoothly).
+  try { if (/[?&]trace\b/.test(location.search)) window.__scene = { st, hipX, zone }; } catch { /* no window */ }
   return {
     runner, hazards,
     get air() { return st.air; },
@@ -876,17 +921,11 @@ export function createScene(canvas, { reduced = false } = {}) {
       await wait(reduced ? 0.3 : 0.9);
       onEvent("daylight");
       if (zone().vehicle === "plane") {
-        const start = st.t, dur = reduced ? 0.8 : 2.4, top = Math.min(floorY - H * 0.42, rh * 2.4);
-        await new Promise(r => {
-          const tick = () => {
-            const p = clamp((st.t - start) / dur, 0, 1);
-            st.lift = easeIn(p) * top; st.pitch = Math.sin(Math.min(1, p * 2) * Math.PI / 2) * 0.16 * (1 - p * 0.5);
-            st.escapeLight = p;
-            if (p > 0.5) runner.setState("escape");
-            if (p < 1) after(0.016, tick); else r();
-          };
-          tick();
-        });
+        // The climb is worked out every frame in update(), so it's as smooth as the screen allows.
+        const dur = reduced ? 0.8 : 2.4;
+        st.takeoff = { start: st.t, dur, top: Math.min(floorY - H * 0.42, rh * 2.4) };
+        await wait(dur * 0.5); runner.setState("escape");
+        await wait(dur * 0.5);
       } else {
         runner.setState("escape"); st.escapeLight = 1;
       }
@@ -901,7 +940,7 @@ export function createScene(canvas, { reduced = false } = {}) {
         setZone(ZONES.length - 1); st.round = 20;
         st.b.mode = "away"; st.b.gap = gapOff();
         st.v = st.vT = speed() * 1.5;
-        st.lift = Math.min(floorY - H * 0.42, rh * 2.4); st.pitch = 0.08; runner.setState("escape");
+        st.lift = Math.min(floorY - H * 0.42, rh * 2.4) * 1.25; st.pitch = 0.05; runner.setState("escape");
         st.escapeLight = 1; st.fadeColor = [246, 222, 180]; st.fade = st.fadeTo = 0.35;
       } else {
         this.jumpTo(round);

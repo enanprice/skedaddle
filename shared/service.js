@@ -1,9 +1,9 @@
 // The game's API, independent of HTTP. The Node server wraps it; the offline demo runs it in the browser.
 // `store` keeps runs, `questions.forDate(date)` returns the day's 20 questions, `clock()` returns ms.
-import { CONFIG } from "./config.js?v=c15b76e0c8";
-import { checkName } from "./names.js?v=c15b76e0c8";
-import { londonDate, msUntilNextLondonMidnight, addDays } from "./date.js?v=c15b76e0c8";
-import { createRun, serveRound, settleTimeout, submitAnswer, publicView, compareRuns, playerStats, isOver, averageMs, abandonRun } from "./engine.js?v=c15b76e0c8";
+import { CONFIG } from "./config.js?v=0a3e392b5e";
+import { checkName } from "./names.js?v=0a3e392b5e";
+import { londonDate, msUntilNextLondonMidnight, addDays } from "./date.js?v=0a3e392b5e";
+import { createRun, serveRound, settleTimeout, submitAnswer, publicView, compareRuns, playerStats, isOver, averageMs, abandonRun } from "./engine.js?v=0a3e392b5e";
 
 // A run belongs to the UK date it started on. One started at 23:59 keeps its own questions after
 // midnight, as long as the player is still at it; a run left untouched this long is over.
