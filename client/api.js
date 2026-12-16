@@ -3,10 +3,10 @@
 //   demo     - for static hosting with no server (e.g. a shared preview link): the same service
 //              code runs in the browser against localStorage. Clearly labelled; not cheat-proof.
 //   practice - an unranked run over questions that are already public. Never touches stats.
-import { makeService } from "../shared/service.js?v=3652d2012e";
-import { pickRun, publicPool, questionsForDate } from "../shared/questions.js?v=3652d2012e";
-import { londonDate } from "../shared/date.js?v=3652d2012e";
-import { CONFIG } from "../shared/config.js?v=3652d2012e";
+import { makeService } from "../shared/service.js?v=134b75735e";
+import { pickRun, publicPool, questionsForDate } from "../shared/questions.js?v=134b75735e";
+import { londonDate } from "../shared/date.js?v=134b75735e";
+import { CONFIG } from "../shared/config.js?v=134b75735e";
 
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const clone = v => JSON.parse(JSON.stringify(v));
@@ -51,6 +51,8 @@ function remote(base = "") {
     leaderboard: date => call("GET", "api/leaderboard" + (date ? `?date=${encodeURIComponent(date)}` : "")),
     stats: () => call("GET", "api/stats"),
     setName: name => call("POST", "api/name", { name }),
+    poll: () => call("GET", "api/poll"),
+    vote: choice => call("POST", "api/poll", { choice }),
     practicePool: async () => (await call("GET", "api/practice")).questions || []
   };
 }
@@ -73,6 +75,8 @@ function local(service, playerId, extra) {
     leaderboard: wrap(date => service.leaderboard(date || null, playerId)),
     stats: wrap(() => service.stats(playerId)),
     setName: wrap(name => service.setName(playerId, name)),
+    poll: wrap(() => service.poll(playerId)),
+    vote: wrap(choice => service.vote(playerId, choice)),
     ...extra
   };
 }
@@ -104,7 +108,11 @@ function demo({ DAYS, PRACTICE }) {
     get: (d, p) => runs[`${d}|${p}`] || null,
     put: r => { runs[`${r.date}|${r.playerId}`] = r; save(); return r; },
     forDate: d => Object.values(runs).filter(r => r.date === d),
-    forPlayer: p => Object.values(runs).filter(r => r.playerId === p)
+    forPlayer: p => Object.values(runs).filter(r => r.playerId === p),
+    // In the demo the only vote is this browser's own.
+    pollVote: (poll, p) => { try { return JSON.parse(localStorage.getItem("skedaddle-demo-poll") || "{}")[poll + "|" + p] || null; } catch { return null; } },
+    putVote: (poll, p, c) => { try { const v = JSON.parse(localStorage.getItem("skedaddle-demo-poll") || "{}"); v[poll + "|" + p] ??= c; localStorage.setItem("skedaddle-demo-poll", JSON.stringify(v)); } catch { /* private mode */ } },
+    pollCounts: poll => { const c = {}; try { for (const [k, v] of Object.entries(JSON.parse(localStorage.getItem("skedaddle-demo-poll") || "{}"))) if (k.startsWith(poll + "|")) c[v] = (c[v] || 0) + 1; } catch { /* ignore */ } return c; }
   };
   let id = null;
   try { id = localStorage.getItem("skedaddle-demo-player"); } catch { /* ignore */ }
@@ -156,6 +164,7 @@ export function practice(all) {
   const api = local(service, "practice-" + seed, { mode: "practice" });
   api.leaderboard = async () => null;
   api.stats = async () => null;
+  api.poll = async () => null;
   return api;
 }
 
@@ -170,7 +179,7 @@ export async function connect() {
     if (base) await sleep(600 * (attempt + 1));
   }
   try {
-    const data = await import("./demo-data.js?v=3652d2012e");
+    const data = await import("./demo-data.js?v=134b75735e");
     return demo(data);
   } catch {
     return null;
