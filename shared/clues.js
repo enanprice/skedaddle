@@ -1,8 +1,8 @@
 // The easter egg: on one or two questions a day, an answer turns up somewhere in the scenery
 // (towed on a banner behind a biplane, carved into a stone or a tree, chalked on a mine prop).
 // Which rounds, and which answer, are fixed by the date, so every player gets the same ones.
-import { hashString, mulberry32 } from "./rng.js?v=0a3e392b5e";
-import { answerOptions } from "./match.js?v=0a3e392b5e";
+import { hashString, mulberry32 } from "./rng.js?v=3652d2012e";
+import { answerOptions } from "./match.js?v=3652d2012e";
 
 const FIRST = 3;          // never on the opening questions, which are easy anyway
 const MAX_LEN = 16;       // it has to fit on a banner or a stone
