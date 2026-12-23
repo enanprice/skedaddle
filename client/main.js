@@ -6,14 +6,15 @@
 //
 // The server owns the clock. The countdown on screen is only a display of the server's
 // remaining time; when it hits zero we ask the server what happened.
-import { GAME_NAME, GAME_TAGLINE, CONFIG, TIP_URL } from "../shared/config.js?v=134b75735e";
-import { normalize } from "../shared/match.js?v=134b75735e";
-import { londonDate, addDays } from "../shared/date.js?v=134b75735e";
-import { festive } from "./festive.js?v=134b75735e";
-import { connect, practice as makePractice } from "./api.js?v=134b75735e";
-import { drawRoute, hangVines } from "./map.js?v=134b75735e";
-import { createScene } from "./scene.js?v=134b75735e";
-import { createAudio } from "./audio.js?v=134b75735e";
+import { GAME_NAME, GAME_TAGLINE, CONFIG, TIP_URL } from "../shared/config.js?v=94ad7b912e";
+import { normalize } from "../shared/match.js?v=94ad7b912e";
+import { londonDate, addDays } from "../shared/date.js?v=94ad7b912e";
+import { festive } from "./festive.js?v=94ad7b912e";
+import { connect, practice as makePractice } from "./api.js?v=94ad7b912e";
+import { drawRoute } from "./map.js?v=94ad7b912e";
+import { createScene as createFlat } from "./scene.js?v=94ad7b912e";
+import { createScene as createReal, supported as has3d } from "./scene3d.js?v=94ad7b912e";
+import { createAudio } from "./audio.js?v=94ad7b912e";
 
 export const S = Object.freeze({
   LOADING: "LOADING", INTRO: "INTRO", COUNTDOWN: "COUNTDOWN", QUESTION_ACTIVE: "QUESTION_ACTIVE",
@@ -33,7 +34,11 @@ if (festive()) {
   document.body.classList.add("festive");
   for (const el of document.querySelectorAll(".plaque, .chart, .sheet")) el.insertAdjacentHTML("afterbegin", '<i class="snowcap" aria-hidden="true"></i>');
 }
-const scene = createScene($("scene"), { reduced: REDUCED });
+// Real 3D wherever WebGL2 works; the painted 2D chase is the fallback (?flat forces it).
+const FLAT_KEY = "skedaddle-drawn";   // set on a device that can't keep up with the 3D world, even at its lowest scale
+const wasSlow = () => { try { return localStorage.getItem(FLAT_KEY) === "1"; } catch { return false; } };
+const flat = !has3d() || /[?&]flat\b/.test(location.search) || wasSlow();
+const scene = (!flat ? createReal : createFlat)($("scene"), { reduced: REDUCED });
 let state = S.LOADING;
 const game = {
   daily: null, api: null, mode: "daily", session: null, run: null, q: null,
@@ -141,7 +146,6 @@ function toIntro(kind, round = 1) {
   $("intro").classList.toggle("slam", kind === "new");
   setChamber(round, round - 1);
   drawRoute($("route-map"), { reached: kind === "new" ? 0 : round });
-  hangVines($("chart"), [170, 0, 120]);
   $("chart-kicker").textContent = game.mode === "practice" ? "Practice route" : `Expedition map · ${CONFIG.ROUNDS} stages`;
   const start = $("start");
   start.disabled = false;
@@ -217,7 +221,7 @@ function beginQuestion(run, { rtt = 0, resumed = false }) {
   const rem = Math.max(0, game.deadline - performance.now());
   scene.question(rem / game.limit, rem);
   scene.clue(q.clue || null);
-  audio.grindStart();
+  audio.grindStart(); audio.zone(scene.zoneFor(game.q.round).id);
   const seconds = Math.round(rem / 1000);
   say(`Stage ${q.round} of ${CONFIG.ROUNDS}. ${seconds} seconds. ${q.text}`);
   if (resumed) toast(`Back in stage ${q.round}. The boulder kept rolling.`, 3000);
@@ -443,7 +447,6 @@ async function showResults(run) {
   game.rank = null; $("r-rank").hidden = true;
   const endedAt = run.status === "escaped" ? CONFIG.ROUNDS : run.last ? run.last.round : run.round;
   drawRoute($("log-map"), { reached: endedAt, ended: run.status === "escaped" ? "escaped" : "crushed" });
-  hangVines(box.querySelector(".sheet"), [120, 60, 90]);
   $("r-avg").textContent = run.averageMs ? secs(run.averageMs) : "–";
   const fatalBox = $("fatal");
   if (run.last) {
@@ -789,14 +792,24 @@ async function loadSession() {
 }
 
 // ---------- frame loop ----------
-let last = performance.now(), nextTick = 0, slow = 0, frames = 0;
+let last = performance.now(), nextTick = 0, slow = 0, crawl = 0, crawled = 0, frames = 0;
+const watchSpeed = !/[?&]trace\b/.test(location.search);   // the render tools run without a graphics card
 function frame(now) {
   const raw = (now - last) / 1000;
   const dt = Math.min(0.05, raw);
   last = now;
   // If the device can't keep up (a third of frames dropped), render the scene at a lower scale.
-  if (document.visibilityState === "visible" && raw < 0.2) { frames++; if (raw > 0.021) slow++; }
-  if (frames >= 120) { if (slow > 40 && scene.degrade()) measureStage(); frames = slow = 0; }
+  if (document.visibilityState === "visible" && raw < 3 && state !== S.LOADING) { frames++; if (raw > 0.021) slow++; if (raw > 0.05) { crawl++; crawled += raw; } }
+  const crawling = crawl >= 12 && crawled > 2;   // two whole seconds under 20 frames a second
+  if (frames >= 120 || crawling) {
+    if (slow > 40 || crawling) {
+      if (scene.degrade()) measureStage();
+      else if (crawling && !flat && watchSpeed) {   // at the lowest scale and still crawling: the drawn version from now on
+        try { localStorage.setItem(FLAT_KEY, "1"); if (state === S.INTRO) location.reload(); } catch { /* private mode: stay in 3D */ }
+      }
+    }
+    frames = slow = crawl = crawled = 0;
+  }
   if (state === S.QUESTION_ACTIVE || state === S.ANSWER_PENDING) {
     const rem = Math.max(0, game.deadline - now);
     const frac = rem / game.limit;
@@ -835,7 +848,8 @@ scene.onEvent = (name, arg) => {
   else if (name === "slam") audio.play("crush");
   else if (name === "gate") audio.play("gate");
   else if (name === "retreat") audio.play("retreat");
-  else if (name === "daylight") audio.play("daylight");
+  else if (["daylight", "smash", "jump", "breath", "splash"].includes(name)) audio.play(name);
+  else if (name === "animal") audio.play(arg);
 };
 $("start").addEventListener("click", onStart);
 $("tour").addEventListener("click", tour);
@@ -884,8 +898,11 @@ async function boot() {
   $("intro").hidden = false;
   scene.resize(); measureStage();
   requestAnimationFrame(frame);
+  audio.preload();   // the synth covers any cue that hasn't arrived yet
+  // If the 3D world can't load on this device, start again with the drawn one.
+  const goFlat = e => { const u = new URL(location); if (u.searchParams.has("flat")) throw e; u.searchParams.set("flat", ""); location.replace(u); return new Promise(() => {}); };
   const fonts = document.fonts ? Promise.race([document.fonts.ready, sleep(2500)]) : Promise.resolve();
-  const [api] = await Promise.all([connect(), scene.prepare().then(measureStage), audio.preload(), fonts]);
+  const [api] = await Promise.all([connect(), Promise.race([scene.prepare(), sleep(40000).then(() => { throw new Error("slow connection"); })]).then(measureStage).catch(goFlat), fonts]);
   measureStage();
   if (!api) return fatal("Can't reach the game server. Check your connection and refresh.");
   game.daily = game.api = api;
