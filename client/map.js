@@ -1,7 +1,7 @@
 // The expedition map (start and results screens), drawn as inline SVG in
 // fine light ink. Flat and still on purpose: the scene behind does the moving.
-import { ZONES } from "./zones.js?v=711584dd70";
-import { CONFIG } from "../shared/config.js?v=711584dd70";
+import { ZONES } from "./zones.js?v=669dcb1274";
+import { CONFIG } from "../shared/config.js?v=669dcb1274";
 
 const NS = "http://www.w3.org/2000/svg";
 const el = (name, attrs = {}, parent) => {
