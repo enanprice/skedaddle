@@ -1,8 +1,8 @@
 // What he travels in when he isn't on foot: the jeep, the mine cart, the plane. Wheels turn at road speed,
 // the body rides its springs, and he sits in it.
-import * as T from "./three.js?v=94ad7b912e";
-import { ASSETS } from "./gl-assets.js?v=94ad7b912e";
-import { heightAt } from "./gl-world.js?v=94ad7b912e";
+import * as T from "./three.js?v=711584dd70";
+import { ASSETS } from "./gl-assets.js?v=711584dd70";
+import { heightAt } from "./gl-world.js?v=711584dd70";
 
 /** rear: metres of vehicle behind his hips (that's where the boulder hits). zoom: how much further back the camera sits.
     tall: changes for a phone held upright (yaw turns the camera further round; reach shortens the boulder's lead).
@@ -48,7 +48,7 @@ export function createRide(scene) {
     },
     /** Put the vehicle on the ground under him, and him in its seat. */
     place(x, z, him, st) {
-      if (spec === RIDES.swim) { him.position.y += -0.13 + Math.sin(st.t * 2.1) * 0.03; him.rotation.x = -0.2; }   // chest up, legs under
+      if (spec === RIDES.swim) { him.position.y += -0.10 + Math.sin(st.t * 2.1) * 0.03; him.rotation.x = -0.2; }   // chest up, legs under
       if (!now) return;
       body.position.set(x, heightAt(x, z) + (spec.deck || 0) + y + st.lift, z + (spec.back || 0)); body.rotation.set(pitch + (st.nose || 0), him.rotation.y, roll);
       if (sitY === null) { him.updateMatrixWorld(true); him.getObjectByName("pelvis").getWorldPosition(hip); sitY = hip.y - him.position.y; }

@@ -1,7 +1,7 @@
 // What every 3D zone is built from: one gently winding path, 56 m tiles laid end to end and leap-frogged ahead of
 // the explorer, layered photo-scanned ground, foliage that sways and lets sunlight through, instanced scenery.
-import * as T from "./three.js?v=94ad7b912e";
-import { ASSETS } from "./gl-assets.js?v=94ad7b912e";
+import * as T from "./three.js?v=711584dd70";
+import { ASSETS } from "./gl-assets.js?v=711584dd70";
 
 export const LEN = 56, TAU = Math.PI * 2;
 export const ss = (a, b, x) => { const k = Math.min(1, Math.max(0, (x - a) / (b - a))); return k * k * (3 - 2 * k); };

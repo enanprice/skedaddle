@@ -1,5 +1,5 @@
 // Loads the 3D scene's models, textures and recordings from assets3d/, once each.
-import { GLTFLoader, HDRLoader, TextureLoader, MeshoptDecoder, RepeatWrapping, SRGBColorSpace, NoColorSpace, DoubleSide } from "./three.js?v=94ad7b912e";
+import { GLTFLoader, HDRLoader, TextureLoader, MeshoptDecoder, RepeatWrapping, SRGBColorSpace, NoColorSpace, DoubleSide } from "./three.js?v=711584dd70";
 const FrontSide = 0, BASE = new URL("../assets3d/", import.meta.url);
 const gltf = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder), tex = new TextureLoader(), hdr = new HDRLoader();
 const cache = new Map();
