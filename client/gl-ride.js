@@ -1,8 +1,8 @@
 // What he travels in when he isn't on foot: the jeep, the mine cart, the plane. Wheels turn at road speed,
 // the body rides its springs, and he sits in it.
-import * as T from "./three.js?v=669dcb1274";
-import { ASSETS } from "./gl-assets.js?v=669dcb1274";
-import { heightAt } from "./gl-world.js?v=669dcb1274";
+import * as T from "./three.js?v=f4dac4852b";
+import { ASSETS } from "./gl-assets.js?v=f4dac4852b";
+import { heightAt } from "./gl-world.js?v=f4dac4852b";
 
 /** rear: metres of vehicle behind his hips (that's where the boulder hits). zoom: how much further back the camera sits.
     tall: changes for a phone held upright (yaw turns the camera further round; reach shortens the boulder's lead).

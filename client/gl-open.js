@@ -1,9 +1,9 @@
 // Open country: the red road the jeep tears down, and the airstrip by the lake. The horizon is a photograph of the
 // real place, turned so its sun is the sun that casts the shadows.
-import * as T from "./three.js?v=669dcb1274";
-import { ASSETS } from "./gl-assets.js?v=669dcb1274";
-import { mulberry32 } from "../shared/rng.js?v=669dcb1274";
-import { LEN, TAU, pathX, half, ss, wob, ground, pebbles, foliage, scatter, mat, piece, kit, tiles } from "./gl-world.js?v=669dcb1274";
+import * as T from "./three.js?v=f4dac4852b";
+import { ASSETS } from "./gl-assets.js?v=f4dac4852b";
+import { mulberry32 } from "../shared/rng.js?v=f4dac4852b";
+import { LEN, TAU, pathX, half, ss, wob, ground, pebbles, foliage, scatter, mat, piece, kit, tiles } from "./gl-world.js?v=f4dac4852b";
 
 const flatland = (x, z) => { const d = Math.abs(x - pathX(z)), h = half(z); return ss(h - .3, h + 1.4, d) * (.10 + .09 * wob(x, z)) + ss(6, 40, d) * (x > 0 ? .5 + wob(x * .12, z) * .7 : 0) - .05 * Math.exp(-Math.pow((d - .62) / .2, 2)) + .015 * wob(x * 2.3, z); };
 

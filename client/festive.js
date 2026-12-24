@@ -2,7 +2,7 @@
 // fir trees, snowmen and presents line the route, fairy lights and wreaths hang underground, and
 // Santa's sleigh crosses the sky. Everything is painted into the zone tiles once, so it costs nothing
 // per frame; only the falling snow and Santa's sleigh (scene.js) are live. ?festive / ?nofestive force it on or off.
-import { TAU, css } from "./paint.js?v=669dcb1274";
+import { TAU, css } from "./paint.js?v=f4dac4852b";
 
 export function festive(now = new Date()) {
   try {

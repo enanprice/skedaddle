@@ -1,7 +1,7 @@
 // The jungle: rainforest path with what's left of a temple beside it. Every piece is a photo scan (assets3d/CREDITS.md).
-import * as T from "./three.js?v=669dcb1274";
-import { mulberry32 } from "../shared/rng.js?v=669dcb1274";
-import { LEN, TAU, pathX, half, verge, ground, pebbles, canopyShade, forestWall, scatter, mat, piece, kit, tiles } from "./gl-world.js?v=669dcb1274";
+import * as T from "./three.js?v=f4dac4852b";
+import { mulberry32 } from "../shared/rng.js?v=f4dac4852b";
+import { LEN, TAU, pathX, half, verge, ground, pebbles, canopyShade, forestWall, scatter, mat, piece, kit, tiles } from "./gl-world.js?v=f4dac4852b";
 
 /** What's left of a temple beside the path: columns, a broken arch, a carved face, steps, all half swallowed. */
 function ruin(G, rnd, ruins) {
@@ -17,7 +17,7 @@ function ruin(G, rnd, ruins) {
 /** `bank` pushes the far side back (for a river); then nothing grows on the near side either. */
 export function plant(G, rnd, { plants, trunks, rocks, log }, phone, { heightAt = verge, bank = 0 } = {}) {
   if (!plants) return;
-  const lots = {}, dens = phone ? .6 : 1;
+  const lots = {}, dens = phone ? .45 : 1;
   const near = (x, z) => bank && x < pathX(z);
   const put = (n, x, z, s, tilt = 0, dy = 0) => near(x, z) || (lots[n] ||= []).push(mat(x, heightAt(x, z) + dy, z, rnd() * TAU, s, tilt));
   const pick = a => a[Math.floor(rnd() * a.length)], R = (a, b) => a + rnd() * (b - a);

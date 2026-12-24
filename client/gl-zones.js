@@ -1,14 +1,14 @@
 // The eight stretches of the route in 3D. Each zone supplies ground, scenery, light and how he travels; the path,
 // the boulder and the physics are the same everywhere. The next zone is built and warmed up while this one plays, a sliver
 // per frame, so stepping into it costs nothing; the one behind is let go.
-import * as T from "./three.js?v=669dcb1274";
-import { ASSETS, used } from "./gl-assets.js?v=669dcb1274";
-import { course, verge, wind } from "./gl-world.js?v=669dcb1274";
-import { dress } from "./gl-festive.js?v=669dcb1274";
-import { buildJungle } from "./gl-jungle.js?v=669dcb1274";
-import { buildRiver } from "./gl-river.js?v=669dcb1274";
-import { buildTemple, buildCavern, buildMine } from "./gl-stone.js?v=669dcb1274";
-import { buildPlains, buildAirstrip, buildGorge } from "./gl-open.js?v=669dcb1274";
+import * as T from "./three.js?v=f4dac4852b";
+import { ASSETS, used } from "./gl-assets.js?v=f4dac4852b";
+import { course, verge, wind } from "./gl-world.js?v=f4dac4852b";
+import { dress } from "./gl-festive.js?v=f4dac4852b";
+import { buildJungle } from "./gl-jungle.js?v=f4dac4852b";
+import { buildRiver } from "./gl-river.js?v=f4dac4852b";
+import { buildTemple, buildCavern, buildMine } from "./gl-stone.js?v=f4dac4852b";
+import { buildPlains, buildAirstrip, buildGorge } from "./gl-open.js?v=f4dac4852b";
 
 /** sun: [direction, colour, strength]; haze: air colour; density: how thick the beams are. speed is m/s. */
 const DAY = { sun: [[0.24, 0.64, 0.58], [1, 0.80, 0.55], 17], bounce: [[0.95, 0.86, 0.66], 1.3], haze: [0.17, 0.27, 0.23], density: 0.003, beams: 30, exposure: 0.92, env: 1.25, sky: "jungle/sky.hdr", skyGain: 0.55, skyBlur: 0.35, dust: [0.93, 0.735, 0.495], clods: 0x4a3423 };
