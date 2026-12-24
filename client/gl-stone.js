@@ -1,8 +1,8 @@
 // Underground: the temple hall, the caves and the mine. One long room along the path: a wall on the far side, a roof
 // with holes the sun falls through, and fires that light him as he passes. The near side is open, for the camera.
-import * as T from "./three.js?v=f4dac4852b";
-import { mulberry32 } from "../shared/rng.js?v=f4dac4852b";
-import { LEN, TAU, pathX, wob, wind, ground, pebbles, touch, scatter, mat, piece, kit, tiles } from "./gl-world.js?v=f4dac4852b";
+import * as T from "./three.js?v=903cad5da0";
+import { mulberry32 } from "../shared/rng.js?v=903cad5da0";
+import { LEN, TAU, pathX, wob, wind, ground, pebbles, touch, scatter, mat, piece, kit, tiles } from "./gl-world.js?v=903cad5da0";
 
 const H = Math.PI / 2, turn = z => Math.atan2(pathX(z + .5) - pathX(z - .5), 1);
 const floor = (x, z) => .02 * wob(x * 2.1, z);

@@ -1,7 +1,7 @@
 // What every 3D zone is built from: one gently winding path, 56 m tiles laid end to end and leap-frogged ahead of
 // the explorer, layered photo-scanned ground, foliage that sways and lets sunlight through, instanced scenery.
-import * as T from "./three.js?v=f4dac4852b";
-import { ASSETS } from "./gl-assets.js?v=f4dac4852b";
+import * as T from "./three.js?v=903cad5da0";
+import { ASSETS } from "./gl-assets.js?v=903cad5da0";
 
 /** Phones and tablets: the same picture with fewer texture reads per pixel, which is where nearly all of their frame goes. */
 export const lean = matchMedia("(pointer: coarse)").matches;

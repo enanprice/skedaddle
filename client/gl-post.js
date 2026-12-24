@@ -3,7 +3,7 @@
 import {
   ShaderMaterial, OrthographicCamera, Mesh, PlaneGeometry, WebGLRenderTarget, HalfFloatType, DepthTexture,
   UnsignedIntType, NearestFilter, LinearFilter, Vector2, Vector3, Vector4, Matrix4, Color, NoColorSpace
-} from "./three.js?v=f4dac4852b";
+} from "./three.js?v=903cad5da0";
 
 const VERT = `varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }`;
 const COMMON = `
@@ -167,6 +167,7 @@ export function createPost(renderer, { samples = 4, steps = 18, aoSamples = 10, 
   return {
     air, compose, final,
     /** A thumbnail of the buffer the scene is drawn into: same format, so what is warmed up against it is ready for the real one. */
+    warm: () => Promise.all([air, blur, compose, down, up, final].map(m => { quad.material = m; return renderer.compileAsync(quad, cam); })),
     thumb() { const t = target({ samples, depthBuffer: true }); t.depthTexture = new DepthTexture(4, 4, UnsignedIntType); return t; },
     setSize(w, h) {
       main.setSize(w, h); comp.setSize(w, h); shared.size.value.set(w, h);

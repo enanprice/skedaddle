@@ -1,14 +1,14 @@
 // The eight stretches of the route in 3D. Each zone supplies ground, scenery, light and how he travels; the path,
 // the boulder and the physics are the same everywhere. The next zone is built and warmed up while this one plays, a sliver
 // per frame, so stepping into it costs nothing; the one behind is let go.
-import * as T from "./three.js?v=f4dac4852b";
-import { ASSETS, used } from "./gl-assets.js?v=f4dac4852b";
-import { course, verge, wind } from "./gl-world.js?v=f4dac4852b";
-import { dress } from "./gl-festive.js?v=f4dac4852b";
-import { buildJungle } from "./gl-jungle.js?v=f4dac4852b";
-import { buildRiver } from "./gl-river.js?v=f4dac4852b";
-import { buildTemple, buildCavern, buildMine } from "./gl-stone.js?v=f4dac4852b";
-import { buildPlains, buildAirstrip, buildGorge } from "./gl-open.js?v=f4dac4852b";
+import * as T from "./three.js?v=903cad5da0";
+import { ASSETS, used } from "./gl-assets.js?v=903cad5da0";
+import { course, verge, wind } from "./gl-world.js?v=903cad5da0";
+import { dress } from "./gl-festive.js?v=903cad5da0";
+import { buildJungle } from "./gl-jungle.js?v=903cad5da0";
+import { buildRiver } from "./gl-river.js?v=903cad5da0";
+import { buildTemple, buildCavern, buildMine } from "./gl-stone.js?v=903cad5da0";
+import { buildPlains, buildAirstrip, buildGorge } from "./gl-open.js?v=903cad5da0";
 
 /** sun: [direction, colour, strength]; haze: air colour; density: how thick the beams are. speed is m/s. */
 const DAY = { sun: [[0.24, 0.64, 0.58], [1, 0.80, 0.55], 17], bounce: [[0.95, 0.86, 0.66], 1.3], haze: [0.17, 0.27, 0.23], density: 0.003, beams: 30, exposure: 0.92, env: 1.25, sky: "jungle/sky.hdr", skyGain: 0.55, skyBlur: 0.35, dust: [0.93, 0.735, 0.495], clods: 0x4a3423 };
@@ -29,7 +29,7 @@ export const lookFor = id => LOOKS[id] || LOOKS.jungle;
 /** The big files of each zone, fetched two zones ahead so a quick player never outruns the download. */
 const FILES = { jungle: ["jungle/plants.glb", "jungle/trunks.glb", "jungle/ruins.glb", "jungle/rocks.glb", "jungle/log.glb"], jeep: ["open/open.glb", "open/cliff.glb", "vehicles/jeep.glb"], mine: ["stone/mine.glb", "stone/cave.glb", "vehicles/cart.glb"], airstrip: ["vehicles/plane.glb"] };
 /** opts: phone, festive, sun and bounce (the lights), target (a tiny copy of the buffer the scene is drawn into), ride,
-    actors() (resolves to who else is lit by the zone), live() (is he already running?). */
+    actors() (resolves to who else is lit by the zone), live() (is it on show yet?), stopped() (given up on). */
 export function createWorlds(renderer, scene, opts) {
   const built = new Map(), warmed = new Map(), pm = new T.PMREMGenerator(renderer), envs = new Map();
   /** Light from every direction: a sky photo outdoors, a dim warm-over-cool room underground. */
@@ -49,7 +49,7 @@ export function createWorlds(renderer, scene, opts) {
   // ---- the wings: a zone waits here, lit as it will be on stage, until its turn ----
   const wings = new T.Scene(), eye = new T.PerspectiveCamera(), lit = opts.sun.clone(); lit.shadow.mapSize.setScalar(64); wings.add(lit, lit.target, opts.bounce.clone());
   /** After a few milliseconds' work, let a frame through, and any typing with it. */
-  let since = 0; const rest = () => opts.live() && performance.now() - since > 5 ? new Promise(r => requestAnimationFrame(() => setTimeout(() => { since = performance.now(); r(); }))) : null;
+  let since = 0; const rest = () => { if (opts.stopped()) throw new Error("stopped"); return performance.now() - since > (opts.live() ? 5 : 14) ? new Promise(r => requestAnimationFrame(() => setTimeout(() => { since = performance.now(); r(); }))) : null; };
   const sent = new WeakSet(); let queue = Promise.resolve();
   const small = f => { renderer.setRenderTarget(opts.target); try { f(); } finally { renderer.setRenderTarget(null); } };
   /** Do now, bit by bit, what the graphics card would otherwise do in one long freeze the first time the zone is drawn. */

@@ -1,7 +1,7 @@
 // The jungle: rainforest path with what's left of a temple beside it. Every piece is a photo scan (assets3d/CREDITS.md).
-import * as T from "./three.js?v=f4dac4852b";
-import { mulberry32 } from "../shared/rng.js?v=f4dac4852b";
-import { LEN, TAU, pathX, half, verge, ground, pebbles, canopyShade, forestWall, scatter, mat, piece, kit, tiles } from "./gl-world.js?v=f4dac4852b";
+import * as T from "./three.js?v=903cad5da0";
+import { mulberry32 } from "../shared/rng.js?v=903cad5da0";
+import { LEN, TAU, pathX, half, verge, ground, pebbles, canopyShade, forestWall, scatter, mat, piece, kit, tiles } from "./gl-world.js?v=903cad5da0";
 
 /** What's left of a temple beside the path: columns, a broken arch, a carved face, steps, all half swallowed. */
 function ruin(G, rnd, ruins) {
