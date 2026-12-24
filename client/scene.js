@@ -11,15 +11,15 @@
 //
 // Every zone's scenery is pre-rendered into repeating tiles (zones.js), kept for the current and
 // next zone only, so a frame is a handful of drawImage calls plus the live parts.
-import { festive, sleigh } from "./festive.js?v=db21ac7ac5";
-import { mulberry32, hashString } from "../shared/rng.js?v=db21ac7ac5";
-import { createRunner, drawHat, HIP_H } from "./runner.js?v=db21ac7ac5";
-import { createWorld } from "./world.js?v=db21ac7ac5";
-import { ZONES, zoneIndex, paintZoneSteps, WIPES } from "./zones.js?v=db21ac7ac5";
-import { VEHICLES, drawVehicle } from "./vehicles.js?v=db21ac7ac5";
-import { TAU, clamp, lerp, layer, grain, blob, texture } from "./paint.js?v=db21ac7ac5";
-import { createHazards } from "./hazards.js?v=db21ac7ac5";
-import { createClue } from "./clue.js?v=db21ac7ac5";
+import { festive, sleigh } from "./festive.js?v=ca2be26b95";
+import { mulberry32, hashString } from "../shared/rng.js?v=ca2be26b95";
+import { createRunner, drawHat, HIP_H } from "./runner.js?v=ca2be26b95";
+import { createWorld } from "./world.js?v=ca2be26b95";
+import { ZONES, zoneIndex, paintZoneSteps, WIPES } from "./zones.js?v=ca2be26b95";
+import { VEHICLES, drawVehicle } from "./vehicles.js?v=ca2be26b95";
+import { TAU, clamp, lerp, layer, grain, blob, texture } from "./paint.js?v=ca2be26b95";
+import { createHazards } from "./hazards.js?v=ca2be26b95";
+import { createClue } from "./clue.js?v=ca2be26b95";
 
 const easeInOut = t => t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
 const easeIn = t => t * t * t;

@@ -1,8 +1,8 @@
 // The river: he swims for it, and the boulder comes rolling along the bed behind him with the water piling up in front.
-import * as T from "./three.js?v=db21ac7ac5";
-import { mulberry32 } from "../shared/rng.js?v=db21ac7ac5";
-import { LEN, pathX, half, ss, wob, wind, touch, ground, canopyShade, forestWall, kit, tiles } from "./gl-world.js?v=db21ac7ac5";
-import { plant } from "./gl-jungle.js?v=db21ac7ac5";
+import * as T from "./three.js?v=ca2be26b95";
+import { mulberry32 } from "../shared/rng.js?v=ca2be26b95";
+import { LEN, pathX, half, ss, wob, wind, touch, ground, canopyShade, forestWall, kit, tiles } from "./gl-world.js?v=ca2be26b95";
+import { plant } from "./gl-jungle.js?v=ca2be26b95";
 
 const BANK = 4.2, BED = -0.95;
 /** A bed about a metre down, and the far bank climbing out of it. The camera floats over the near side. */

@@ -1,7 +1,7 @@
 // Animals that share the path: macaws overhead, a thylacine bolting along the verge, a lemur dashing across,
 // a snake easing off the track. Each is a rigged scan; they come and go so no two runs look the same.
-import * as T from "./three.js?v=db21ac7ac5";
-import { ASSETS } from "./gl-assets.js?v=db21ac7ac5";
+import * as T from "./three.js?v=ca2be26b95";
+import { ASSETS } from "./gl-assets.js?v=ca2be26b95";
 
 export async function createCreatures(scene, { pathX, heightAt }) {
   const meta = await ASSETS.json("animals/animals.json"), live = [], pool = {};

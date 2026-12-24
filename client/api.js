@@ -3,10 +3,10 @@
 //   demo     - for static hosting with no server (e.g. a shared preview link): the same service
 //              code runs in the browser against localStorage. Clearly labelled; not cheat-proof.
 //   practice - an unranked run over questions that are already public. Never touches stats.
-import { makeService } from "../shared/service.js?v=db21ac7ac5";
-import { pickRun, publicPool, questionsForDate } from "../shared/questions.js?v=db21ac7ac5";
-import { londonDate } from "../shared/date.js?v=db21ac7ac5";
-import { CONFIG } from "../shared/config.js?v=db21ac7ac5";
+import { makeService } from "../shared/service.js?v=ca2be26b95";
+import { pickRun, publicPool, questionsForDate } from "../shared/questions.js?v=ca2be26b95";
+import { londonDate } from "../shared/date.js?v=ca2be26b95";
+import { CONFIG } from "../shared/config.js?v=ca2be26b95";
 
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const clone = v => JSON.parse(JSON.stringify(v));
@@ -44,13 +44,12 @@ function remote(base = "") {
     mode: "remote",
     answersPage: Boolean(base),
     session: () => call("GET", "api/session"),
-    start: () => call("POST", "api/run/start", {}),
+    start: name => call("POST", "api/run/start", { name }),
     serve: () => call("POST", "api/run/serve", {}),
     answer: body => call("POST", "api/run/answer", body),
     state: () => call("GET", "api/run/state"),
     leaderboard: date => call("GET", "api/leaderboard" + (date ? `?date=${encodeURIComponent(date)}` : "")),
     stats: () => call("GET", "api/stats"),
-    setName: name => call("POST", "api/name", { name }),
     poll: () => call("GET", "api/poll"),
     vote: choice => call("POST", "api/poll", { choice }),
     practicePool: async () => (await call("GET", "api/practice")).questions || []
@@ -68,13 +67,12 @@ function local(service, playerId, extra) {
   const wrap = fn => async (...a) => clone(fn(...a));
   return {
     session: wrap(() => service.session(playerId)),
-    start: wrap(() => service.start(playerId)),
+    start: wrap(name => service.start(playerId, name)),
     serve: wrap(() => service.serve(playerId)),
     answer: wrap(body => service.answer(playerId, body)),
     state: wrap(() => service.state(playerId)),
     leaderboard: wrap(date => service.leaderboard(date || null, playerId)),
     stats: wrap(() => service.stats(playerId)),
-    setName: wrap(name => service.setName(playerId, name)),
     poll: wrap(() => service.poll(playerId)),
     vote: wrap(choice => service.vote(playerId, choice)),
     ...extra
@@ -179,7 +177,7 @@ export async function connect() {
     if (base) await sleep(600 * (attempt + 1));
   }
   try {
-    const data = await import("./demo-data.js?v=db21ac7ac5");
+    const data = await import("./demo-data.js?v=ca2be26b95");
     return demo(data);
   } catch {
     return null;

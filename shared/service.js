@@ -1,9 +1,9 @@
 // The game's API, independent of HTTP. The Node server wraps it; the offline demo runs it in the browser.
 // `store` keeps runs, `questions.forDate(date)` returns the day's 20 questions, `clock()` returns ms.
-import { CONFIG } from "./config.js?v=db21ac7ac5";
-import { checkName } from "./names.js?v=db21ac7ac5";
-import { londonDate, msUntilNextLondonMidnight, addDays } from "./date.js?v=db21ac7ac5";
-import { createRun, serveRound, settleTimeout, submitAnswer, publicView, compareRuns, playerStats, isOver, averageMs, abandonRun } from "./engine.js?v=db21ac7ac5";
+import { CONFIG } from "./config.js?v=ca2be26b95";
+import { checkName } from "./names.js?v=ca2be26b95";
+import { londonDate, msUntilNextLondonMidnight, addDays } from "./date.js?v=ca2be26b95";
+import { createRun, serveRound, settleTimeout, submitAnswer, publicView, compareRuns, playerStats, isOver, averageMs, abandonRun } from "./engine.js?v=ca2be26b95";
 
 // A run belongs to the UK date it started on. One started at 23:59 keeps its own questions after
 // midnight, as long as the player is still at it; a run left untouched this long is over.
@@ -33,6 +33,16 @@ export function makeService({ store, questions, clock = Date.now }) {
     if (run && settleTimeout(run, now)) store.put(run);  // the walls closed while they were away
     return { date, run, qs: questions.forDate(run ? run.date : date) };
   }
+  /** The name tidied up, or why this player can't have it today. */
+  function nameFor(playerId, name) {
+    const v = checkName(name);
+    if (v.error) return { error: "bad-name", message: v.error, status: 400 };
+    const key = n => n.toLowerCase().replace(/[^a-z0-9]/g, "");
+    if (v.name && store.forDate(today()).some(r => r.playerId !== playerId && r.name && key(r.name) === key(v.name))) {
+      return { error: "name-taken", message: "Someone's already using that name today. Try another.", status: 409 };
+    }
+    return v;
+  }
   const view = (run, qs) => publicView(run, qs, clock());
   const tally = () => {
     const counts = store.pollCounts ? store.pollCounts(POLL.id) : {};
@@ -46,11 +56,15 @@ export function makeService({ store, questions, clock = Date.now }) {
       const { date, run, qs } = load(playerId);
       return { date, msToNext: msUntilNextLondonMidnight(clock()), you: tag(playerId), config: CONFIG, run: run ? view(run, qs) : null };
     },
-    /** Begin today's run. Starting counts as the attempt: calling it again returns the same run. */
-    start(playerId) {
+    /** Begin today's run under a name. Starting counts as the attempt: calling it again returns the same run. A refused name starts nothing. */
+    start(playerId, name = "") {
       const { date, run, qs } = load(playerId);
       if (run) return { run: view(run, qs) };
-      return { run: view(store.put(createRun(date, playerId, clock())), qs) };
+      const v = nameFor(playerId, name);
+      if (v.error) return v;
+      const fresh = createRun(date, playerId, clock());
+      if (v.name) fresh.name = v.name;
+      return { run: view(store.put(fresh), qs) };
     },
     /** Show the current question and start its clock (only once; asking again never resets it). */
     serve(playerId) {
@@ -103,12 +117,8 @@ export function makeService({ store, questions, clock = Date.now }) {
     setName(playerId, name) {
       const run = store.get(today(), playerId);
       if (!run || !isOver(run)) return { error: "no-finished-run", message: "Finish today's run first.", status: 409 };
-      const v = checkName(name);
-      if (v.error) return { error: "bad-name", message: v.error, status: 400 };
-      const key = n => n.toLowerCase().replace(/[^a-z0-9]/g, "");
-      if (v.name && store.forDate(today()).some(r => r.playerId !== playerId && r.name && key(r.name) === key(v.name))) {
-        return { error: "name-taken", message: "Someone's already using that name today. Try another.", status: 409 };
-      }
+      const v = nameFor(playerId, name);
+      if (v.error) return v;
       if (v.name) run.name = v.name; else delete run.name;
       store.put(run);
       return { ok: true, name: v.name };

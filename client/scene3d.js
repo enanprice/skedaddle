@@ -1,17 +1,17 @@
 // The chase in real 3D (WebGL2 + three.js). Same interface as scene.js, which stays as the fallback for
 // browsers without WebGL2. The camera runs alongside, so you watch him go left to right with the boulder behind.
 // Units are metres. The explorer runs towards +z; scenery tiles are re-laid ahead as they go.
-import * as T from "./three.js?v=db21ac7ac5";
-import { createPost } from "./gl-post.js?v=db21ac7ac5";
-import { createCreatures } from "./gl-creatures.js?v=db21ac7ac5";
-import { pathX, heightAt, touch } from "./gl-world.js?v=db21ac7ac5";
-import { createWorlds } from "./gl-zones.js?v=db21ac7ac5";
-import { createRide } from "./gl-ride.js?v=db21ac7ac5";
-import { ZONES, WIPES, zoneIndex } from "./zones.js?v=db21ac7ac5";
-import { ASSETS } from "./gl-assets.js?v=db21ac7ac5";
-import { createSleigh } from "./gl-sleigh.js?v=db21ac7ac5";
-import { createClue } from "./gl-clue.js?v=db21ac7ac5";
-import { festive } from "./festive.js?v=db21ac7ac5";
+import * as T from "./three.js?v=ca2be26b95";
+import { createPost } from "./gl-post.js?v=ca2be26b95";
+import { createCreatures } from "./gl-creatures.js?v=ca2be26b95";
+import { pathX, heightAt, touch } from "./gl-world.js?v=ca2be26b95";
+import { createWorlds } from "./gl-zones.js?v=ca2be26b95";
+import { createRide } from "./gl-ride.js?v=ca2be26b95";
+import { ZONES, WIPES, zoneIndex } from "./zones.js?v=ca2be26b95";
+import { ASSETS } from "./gl-assets.js?v=ca2be26b95";
+import { createSleigh } from "./gl-sleigh.js?v=ca2be26b95";
+import { createClue } from "./gl-clue.js?v=ca2be26b95";
+import { festive } from "./festive.js?v=ca2be26b95";
 
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const smooth = k => k * k * (3 - 2 * k);

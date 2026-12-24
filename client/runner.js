@@ -8,8 +8,8 @@
 // Modes: "foot" (running), "swim" (front crawl at the waterline) and "seat" (driving the jeep,
 // riding the mine cart, flying the plane). The scene picks the mode for the zone.
 
-import { drawFigure, LIGHT_DEFAULT } from "./figure.js?v=db21ac7ac5";
-export { drawHat } from "./figure.js?v=db21ac7ac5";
+import { drawFigure, LIGHT_DEFAULT } from "./figure.js?v=ca2be26b95";
+export { drawHat } from "./figure.js?v=ca2be26b95";
 
 const TAU = Math.PI * 2;
 export const LEN = { thigh: 23, shin: 23, torso: 30, neck: 4, head: 7.5, upper: 16, fore: 15 };
