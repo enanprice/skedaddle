@@ -1,8 +1,8 @@
 // Underground: the temple hall, the caves and the mine. One long room along the path: a wall on the far side, a roof
 // with holes the sun falls through, and fires that light him as he passes. The near side is open, for the camera.
-import * as T from "./three.js?v=903cad5da0";
-import { mulberry32 } from "../shared/rng.js?v=903cad5da0";
-import { LEN, TAU, pathX, wob, wind, ground, pebbles, touch, scatter, mat, piece, kit, tiles } from "./gl-world.js?v=903cad5da0";
+import * as T from "./three.js?v=db21ac7ac5";
+import { mulberry32 } from "../shared/rng.js?v=db21ac7ac5";
+import { LEN, TAU, pathX, wob, wind, ground, pebbles, touch, scatter, mat, piece, kit, tiles } from "./gl-world.js?v=db21ac7ac5";
 
 const H = Math.PI / 2, turn = z => Math.atan2(pathX(z + .5) - pathX(z - .5), 1);
 const floor = (x, z) => .02 * wob(x * 2.1, z);
@@ -42,7 +42,7 @@ function fires(tile, spots, { size = 1, colour = 0xffa868, power = 40 } = {}) {
 }
 
 async function hall(scene, { seed, floorTex, wet = 1, shine = 1, kits = ["cave", "mine"] }) {
-  const rnd = mulberry32(seed), tile = tiles(scene), { G } = tile, lots = {};
+  const rnd = mulberry32(seed), tile = tiles(scene), { G } = tile, lots = {}; G.roofed = true;   // here the walls and roof are what keep the sun out
   const [all] = await Promise.all([kit("stone", kits), ground(G, { dir: "stone/ground/", names: [floorTex, floorTex], heights: false, height: floor, wet, shine, scale: 3.2 })]);
   const find = n => all.map(k => piece(k, n)).find(Boolean);
   /** d: metres to the far side of the path. */

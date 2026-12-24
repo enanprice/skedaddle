@@ -6,15 +6,15 @@
 //
 // The server owns the clock. The countdown on screen is only a display of the server's
 // remaining time; when it hits zero we ask the server what happened.
-import { GAME_NAME, GAME_TAGLINE, CONFIG, TIP_URL } from "../shared/config.js?v=903cad5da0";
-import { normalize } from "../shared/match.js?v=903cad5da0";
-import { londonDate, addDays } from "../shared/date.js?v=903cad5da0";
-import { festive } from "./festive.js?v=903cad5da0";
-import { connect, practice as makePractice } from "./api.js?v=903cad5da0";
-import { drawRoute } from "./map.js?v=903cad5da0";
-import { createScene as createFlat } from "./scene.js?v=903cad5da0";
-import { createScene as createReal, supported as has3d } from "./scene3d.js?v=903cad5da0";
-import { createAudio } from "./audio.js?v=903cad5da0";
+import { GAME_NAME, GAME_TAGLINE, CONFIG, TIP_URL } from "../shared/config.js?v=db21ac7ac5";
+import { normalize } from "../shared/match.js?v=db21ac7ac5";
+import { londonDate, addDays } from "../shared/date.js?v=db21ac7ac5";
+import { festive } from "./festive.js?v=db21ac7ac5";
+import { connect, practice as makePractice } from "./api.js?v=db21ac7ac5";
+import { drawRoute } from "./map.js?v=db21ac7ac5";
+import { createScene as createFlat } from "./scene.js?v=db21ac7ac5";
+import { createScene as createReal, supported as has3d } from "./scene3d.js?v=db21ac7ac5";
+import { createAudio } from "./audio.js?v=db21ac7ac5";
 
 export const S = Object.freeze({
   LOADING: "LOADING", INTRO: "INTRO", COUNTDOWN: "COUNTDOWN", QUESTION_ACTIVE: "QUESTION_ACTIVE",
@@ -822,7 +822,7 @@ function frame(now) {
     const rem = Math.max(0, game.deadline - now);
     const frac = rem / game.limit;
     scene.setTimer(frac, rem);
-    $("timer").style.setProperty("--f", frac.toFixed(3));
+    $("timer").style.setProperty("--f", frac.toFixed(2));
     const shown = Math.ceil(rem / 1000);
     const num = $("timer-num");
     if (num.textContent !== String(shown)) {

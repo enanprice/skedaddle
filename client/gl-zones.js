@@ -1,14 +1,14 @@
 // The eight stretches of the route in 3D. Each zone supplies ground, scenery, light and how he travels; the path,
 // the boulder and the physics are the same everywhere. The next zone is built and warmed up while this one plays, a sliver
 // per frame, so stepping into it costs nothing; the one behind is let go.
-import * as T from "./three.js?v=903cad5da0";
-import { ASSETS, used } from "./gl-assets.js?v=903cad5da0";
-import { course, verge, wind } from "./gl-world.js?v=903cad5da0";
-import { dress } from "./gl-festive.js?v=903cad5da0";
-import { buildJungle } from "./gl-jungle.js?v=903cad5da0";
-import { buildRiver } from "./gl-river.js?v=903cad5da0";
-import { buildTemple, buildCavern, buildMine } from "./gl-stone.js?v=903cad5da0";
-import { buildPlains, buildAirstrip, buildGorge } from "./gl-open.js?v=903cad5da0";
+import * as T from "./three.js?v=db21ac7ac5";
+import { ASSETS, used } from "./gl-assets.js?v=db21ac7ac5";
+import { course, lean, verge, wind } from "./gl-world.js?v=db21ac7ac5";
+import { dress } from "./gl-festive.js?v=db21ac7ac5";
+import { buildJungle } from "./gl-jungle.js?v=db21ac7ac5";
+import { buildRiver } from "./gl-river.js?v=db21ac7ac5";
+import { buildTemple, buildCavern, buildMine } from "./gl-stone.js?v=db21ac7ac5";
+import { buildPlains, buildAirstrip, buildGorge } from "./gl-open.js?v=db21ac7ac5";
 
 /** sun: [direction, colour, strength]; haze: air colour; density: how thick the beams are. speed is m/s. */
 const DAY = { sun: [[0.24, 0.64, 0.58], [1, 0.80, 0.55], 17], bounce: [[0.95, 0.86, 0.66], 1.3], haze: [0.17, 0.27, 0.23], density: 0.003, beams: 30, exposure: 0.92, env: 1.25, sky: "jungle/sky.hdr", skyGain: 0.55, skyBlur: 0.35, dust: [0.93, 0.735, 0.495], clods: 0x4a3423 };
@@ -56,7 +56,10 @@ export function createWorlds(renderer, scene, opts) {
   async function warm(w) {
     const things = [], actors = [...await opts.actors(), opts.ride.model(w.look.ride)].filter(Boolean), jobs = [];
     w.root.traverse(o => { if (o.isMesh) things.push(o); });
-    for (const t of used([w.root, ...actors])) if (t.isTexture && t.image && !sent.has(t)) { sent.add(t); t.addEventListener("dispose", () => sent.delete(t)); renderer.initTexture(t); await rest(); }
+    for (const t of used([w.root, ...actors])) if (t.isTexture && t.image && !sent.has(t)) { sent.add(t); t.addEventListener("dispose", () => sent.delete(t));
+      // A phone shows these a few hundred pixels wide: a quarter of the picture, shrunk off the main thread, uploads without a hitch.
+      if (lean && t.image.width > 1024 && window.ImageBitmap && t.image instanceof ImageBitmap) { const big = t.image, s = 1024 / big.width; await createImageBitmap(big, { resizeWidth: 1024, resizeHeight: Math.round(big.height * s), resizeQuality: "high" }).then(b => { t.image = b; t.needsUpdate = true; big.close(); }, () => {}); }
+      renderer.initTexture(t); await rest(); }
     const light = () => { wings.environment = w.env; wings.environmentIntensity = w.look.env; }, done = new Set(); w.root.visible = true;
     for (const o of [...things, ...actors]) { const k = o.material ? o.material.uuid + o.receiveShadow + Boolean(o.isInstancedMesh) : o.uuid; if (done.has(k)) continue; done.add(k); small(() => { light(); jobs.push(renderer.compileAsync(o, eye, wings)); }); await rest(); }
     await Promise.race([Promise.all(jobs), new Promise(r => setTimeout(r, 8000))]);
