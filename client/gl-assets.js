@@ -1,5 +1,5 @@
 // Loads the 3D scene's models, textures and recordings from assets3d/, once each.
-import { Texture, GLTFLoader, HDRLoader, TextureLoader, MeshoptDecoder, RepeatWrapping, SRGBColorSpace, NoColorSpace, DoubleSide } from "./three.js?v=ca2be26b95";
+import { Texture, GLTFLoader, HDRLoader, TextureLoader, MeshoptDecoder, RepeatWrapping, SRGBColorSpace, NoColorSpace, DoubleSide } from "./three.js?v=8adae06f30";
 const FrontSide = 0, BASE = new URL("../assets3d/", import.meta.url);
 const gltf = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder), tex = new TextureLoader(), hdr = new HDRLoader();
 const cache = new Map();
@@ -26,7 +26,7 @@ export const ASSETS = {
   /** Forget scenery that nothing in `keep` uses, so its pictures leave memory. The browser still has the files. */
   sweep(keep) {
     for (const [k, p] of cache) {
-      if (!/^(jungle|river|stone|open)\/.*\.(glb|webp)$/.test(k) || k === "jungle/boulder.glb" || !p.value) continue;
+      if (!/^museum\/.*\.(glb|webp)$/.test(k) || !p.value) continue;
       const parts = p.value.isTexture ? [p.value] : [...used([p.value.scene])]; if (parts.some(x => keep.has(x))) continue;
       parts.forEach(x => x.dispose()); cache.delete(k);
     }

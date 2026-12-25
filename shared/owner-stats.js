@@ -1,7 +1,7 @@
 // The owner's numbers for the in-game stats panel, from the stored runs alone. A "player" is anyone
 // who started that day's run (one per browser, as players are anonymous).
-import { CONFIG } from "./config.js?v=ca2be26b95";
-import { addDays } from "./date.js?v=ca2be26b95";
+import { CONFIG } from "./config.js?v=8adae06f30";
+import { addDays } from "./date.js?v=8adae06f30";
 
 const isOver = r => r.status === "crushed" || r.status === "escaped";
 const mean = xs => (xs.length ? Math.round((xs.reduce((a, b) => a + b, 0) / xs.length) * 10) / 10 : null);
