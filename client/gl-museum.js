@@ -1,10 +1,10 @@
 // The museum, after closing time. Each gallery is one long room along the path: a wall on the far side, a ceiling with
 // skylights the moon falls through, and lamps that light him as he passes. The near side is open, for the camera.
 // Exhibits are 3D scans of real ones (assets3d/CREDITS.md); the building round them is made here.
-import * as T from "./three.js?v=043b41b77e";
-import { ASSETS } from "./gl-assets.js?v=043b41b77e";
-import { mulberry32 } from "../shared/rng.js?v=043b41b77e";
-import { LEN, TAU, pathX, ss, wob, wind, foliage, ground, touch, scatter, mat, piece, kit, tiles } from "./gl-world.js?v=043b41b77e";
+import * as T from "./three.js?v=02e9d5c37e";
+import { ASSETS } from "./gl-assets.js?v=02e9d5c37e";
+import { mulberry32 } from "../shared/rng.js?v=02e9d5c37e";
+import { LEN, TAU, pathX, ss, wob, wind, foliage, ground, touch, scatter, mat, piece, kit, tiles } from "./gl-world.js?v=02e9d5c37e";
 
 /** The photographed horizon: a piece of sphere across the path that travels with the camera. */
 export async function horizon(root, file, gain, lift = 8, cloud = .7) {

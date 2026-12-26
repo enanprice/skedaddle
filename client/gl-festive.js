@@ -1,8 +1,8 @@
 // Christmas in the 3D world, 17 December to 1 January (festive.js decides): trees, presents and strings of lights in
 // the galleries, Santa hats on the exhibits, snow and snowmen on the roof. The falling snow is in scene3d.js.
-import * as T from "./three.js?v=043b41b77e";
-import { mulberry32, hashString } from "../shared/rng.js?v=043b41b77e";
-import { LEN, TAU, mat, pathX, scatter } from "./gl-world.js?v=043b41b77e";
+import * as T from "./three.js?v=02e9d5c37e";
+import { mulberry32, hashString } from "../shared/rng.js?v=02e9d5c37e";
+import { LEN, TAU, mat, pathX, scatter } from "./gl-world.js?v=02e9d5c37e";
 
 const V = (...a) => new T.Vector3(...a);
 const merged = (tris, colours) => { const g = new T.BufferGeometry(); g.setAttribute("position", new T.Float32BufferAttribute(tris, 3)); g.setAttribute("color", new T.Float32BufferAttribute(colours, 3)); g.computeVertexNormals(); return g; };

@@ -1,6 +1,6 @@
 // The museum floor plan (start and results screens), as inline SVG: eight rooms, and the way out through them.
-import { ZONES } from "./zones.js?v=043b41b77e";
-import { CONFIG } from "../shared/config.js?v=043b41b77e";
+import { ZONES } from "./zones.js?v=02e9d5c37e";
+import { CONFIG } from "../shared/config.js?v=02e9d5c37e";
 
 const NS = "http://www.w3.org/2000/svg";
 const el = (name, attrs = {}, parent) => {

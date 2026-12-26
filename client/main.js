@@ -6,17 +6,17 @@
 //
 // The server owns the clock. The countdown on screen is only a display of the server's
 // remaining time; when it hits zero we ask the server what happened.
-import { GAME_NAME, GAME_TAGLINE, CONFIG, TIP_URL } from "../shared/config.js?v=043b41b77e";
-import { normalize } from "../shared/match.js?v=043b41b77e";
-import { londonDate, addDays } from "../shared/date.js?v=043b41b77e";
-import { festive } from "./festive.js?v=043b41b77e";
-import { connect, practice as makePractice } from "./api.js?v=043b41b77e";
-import { drawRoute } from "./map.js?v=043b41b77e";
-import { figureFor } from "../shared/figures.js?v=043b41b77e";
-import { createScene as createFlat } from "./scene.js?v=043b41b77e";
-import { createScene as createReal, supported as has3d } from "./scene3d.js?v=043b41b77e";
-import { createAudio } from "./audio.js?v=043b41b77e";
-import { createPacer, createGovernor } from "./motion.js?v=043b41b77e";
+import { GAME_NAME, GAME_TAGLINE, CONFIG, TIP_URL } from "../shared/config.js?v=02e9d5c37e";
+import { normalize } from "../shared/match.js?v=02e9d5c37e";
+import { londonDate, addDays } from "../shared/date.js?v=02e9d5c37e";
+import { festive } from "./festive.js?v=02e9d5c37e";
+import { connect, practice as makePractice } from "./api.js?v=02e9d5c37e";
+import { drawRoute } from "./map.js?v=02e9d5c37e";
+import { figureFor } from "../shared/figures.js?v=02e9d5c37e";
+import { createScene as createFlat } from "./scene.js?v=02e9d5c37e";
+import { createScene as createReal, supported as has3d } from "./scene3d.js?v=02e9d5c37e";
+import { createAudio } from "./audio.js?v=02e9d5c37e";
+import { createPacer, createGovernor } from "./motion.js?v=02e9d5c37e";
 
 export const S = Object.freeze({
   LOADING: "LOADING", INTRO: "INTRO", COUNTDOWN: "COUNTDOWN", QUESTION_ACTIVE: "QUESTION_ACTIVE",
@@ -440,7 +440,7 @@ function shareText(run) {
 async function showResults(run) {
   setState(S.RESULTS);
   input.blur();                                   // let the phone keyboard go
-  audio.grindStop();
+  audio.grindStop(); audio.music("menu");
   showPlay(false);
   if (frames > 900 && dropped < frames * .01 && scene.easy) scene.easy();   // not one slow patch: it can take a sharper picture
   frames = dropped = 0;
@@ -733,7 +733,7 @@ async function tour() {
   audio.grindStop();
   await scene.crush();
   await sleep(900);
-  scene.clearFade(); showPlay(false);
+  scene.clearFade(); showPlay(false); audio.music("menu");
   await loadSession();
 }
 

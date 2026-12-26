@@ -1,9 +1,9 @@
 // The light version of the chase, for browsers without WebGL2, slow connections and tired phones: the same
 // galleries, burglar and head, but as pictures taken of the 3D ones (assets3d/lite, made by scripts in the workshop).
 // Same interface as scene3d.js.
-import { ZONES, zoneIndex } from "./zones.js?v=043b41b77e";
-import { londonDate } from "../shared/date.js?v=043b41b77e";
-import { figureFor } from "../shared/figures.js?v=043b41b77e";
+import { ZONES, zoneIndex } from "./zones.js?v=02e9d5c37e";
+import { londonDate } from "../shared/date.js?v=02e9d5c37e";
+import { figureFor } from "../shared/figures.js?v=02e9d5c37e";
 
 const BASE = new URL("../assets3d/lite/", import.meta.url).href;
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v)), damp = (a, b, k, dt) => a + (b - a) * (1 - Math.exp(-k * dt)), smooth = k => k * k * (3 - 2 * k);
