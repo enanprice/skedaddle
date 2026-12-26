@@ -1,6 +1,6 @@
 // Santa's sleigh and six reindeer, crossing the sky behind the trees every so often (17 December to 1 January).
-import * as T from "./three.js?v=8adae06f30";
-import { pathX } from "./gl-world.js?v=8adae06f30";
+import * as T from "./three.js?v=043b41b77e";
+import { pathX } from "./gl-world.js?v=043b41b77e";
 
 const BROWN = [.16, .085, .045], PALE = [.42, .33, .24], DARK = [.035, .025, .02], HORN = [.38, .29, .18], RED = [.42, .018, .02], WHITE = [.78, .80, .84], GOLD = [.75, .46, .10], SKIN = [.62, .33, .22], SACK = [.24, .15, .075], LEATHER = [.07, .03, .015];
 

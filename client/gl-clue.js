@@ -1,8 +1,8 @@
 // The easter egg in 3D: on a clue round an answer stands beside the path on a board, a couple of seconds into the
 // question, once, and nothing says it's a clue.
 // It looks like one of the museum's own labels.
-import * as T from "./three.js?v=8adae06f30";
-import { half, pathX } from "./gl-world.js?v=8adae06f30";
+import * as T from "./three.js?v=043b41b77e";
+import { half, pathX } from "./gl-world.js?v=043b41b77e";
 
 const DELAY = 2.4, W = 1024, H = 300;   // seconds, so the question gets read first
 /** How far beyond the path, and how high, the board hangs in places without a verge to stand on. */

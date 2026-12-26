@@ -1,8 +1,8 @@
 // What he travels in when he isn't on foot: the moon buggy, the stores trolley, the Flyer. Wheels turn at road speed,
 // the body rides its springs, and he sits in it.
-import * as T from "./three.js?v=8adae06f30";
-import { ASSETS } from "./gl-assets.js?v=8adae06f30";
-import { heightAt } from "./gl-world.js?v=8adae06f30";
+import * as T from "./three.js?v=043b41b77e";
+import { ASSETS } from "./gl-assets.js?v=043b41b77e";
+import { heightAt } from "./gl-world.js?v=043b41b77e";
 
 /** rear: metres of vehicle behind his hips (that's where the head hits). zoom: how much further back the camera sits.
     tall: changes for a phone held upright (yaw turns the camera further round; reach shortens the head's lead).
